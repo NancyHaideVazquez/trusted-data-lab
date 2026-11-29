@@ -103,3 +103,10 @@ def test_filtro_todos_municipios():
 
     assert len(app.exception) == 0
     assert len(app.dataframe[0].value) == 10
+
+def test_pestana_pca():
+    app = cargar_tablero()
+
+    nombres = [pestana.label for pestana in app.tabs]
+
+    assert "Análisis multivariado (PCA)" in nombres
