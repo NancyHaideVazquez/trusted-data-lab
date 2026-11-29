@@ -345,6 +345,13 @@ with tab_mapa:
         "ni observaciones económicas individuales."
     )
 
+    st.caption(
+        "El Marco Geoestadístico incluye geometrías insulares "
+        "del archipiélago de Revillagigedo, asociadas "
+        "geoestadísticamente a Manzanillo y Tecomán. "
+        "La vista inicial prioriza el territorio continental."
+    )
+
     st.subheader("Municipios seleccionados")
 
     st.metric(
@@ -372,6 +379,68 @@ with tab_mapa:
         ],
         width="stretch",
         hide_index=True,
+    )
+
+
+    st.subheader("Comparación de superficies municipales")
+
+    superficies = mapa_datos[
+        ["nomgeo", "superficie_km2", "clasificacion"]
+    ].sort_values("superficie_km2", ascending=True).copy()
+
+    superficies["superficie_km2"] = (
+        superficies["superficie_km2"].round(2)
+    )
+
+    figura_superficies = px.bar(
+        superficies,
+        x="superficie_km2",
+        y="nomgeo",
+        orientation="h",
+        color="clasificacion",
+        text="superficie_km2",
+        color_discrete_map={
+            "Colima": "#2563eb",
+            "Villa de Álvarez": "#f59e0b",
+            "Otros municipios": "#94a3b8",
+        },
+        labels={
+            "superficie_km2": "Superficie (km²)",
+            "nomgeo": "Municipio",
+            "clasificacion": "Municipios",
+        },
+        height=max(320, len(superficies) * 48 + 100),
+    )
+
+    figura_superficies.update_traces(
+        texttemplate="%{x:,.2f} km²",
+        textposition="outside",
+        cliponaxis=False,
+    )
+
+    figura_superficies.update_layout(
+        showlegend=False,
+        yaxis={
+            "categoryorder": "array",
+            "categoryarray": superficies["nomgeo"].tolist(),
+        },
+        xaxis={
+            "range": [
+                0,
+                float(superficies["superficie_km2"].max()) * 1.25,
+            ],
+        },
+        margin={"l": 10, "r": 30, "t": 20, "b": 20},
+    )
+
+    st.plotly_chart(
+        figura_superficies,
+        width="stretch",
+    )
+
+    st.caption(
+        "Fuente: elaboración propia a partir del Marco "
+        "Geoestadístico 2026 del INEGI."
     )
 
 
