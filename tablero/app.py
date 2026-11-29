@@ -13,6 +13,12 @@ RUTA_MAPA = RAIZ / "data/plata/municipios_colima_2026.gpkg"
 
 RUTA_ORO = RAIZ / "data/oro/indicadores_mensuales_e2.csv"
 
+RUTA_PCA_SCORES = RAIZ / "data/oro/e3_pca_scores.csv"
+
+RUTA_PCA_CARGAS = RAIZ / "data/oro/e3_pca_cargas.csv"
+
+RUTA_PCA_VARIANZA = RAIZ / "data/oro/e3_varianza_pca.csv"
+
 RUTA_UNION = (
     RAIZ / "data/reportes/union_espacial_municipios_e2.csv"
 )
@@ -134,12 +140,13 @@ else:
 
 # Secciones del tablero
 
-tab_mapa, tab_economia, tab_calidad, tab_linaje = st.tabs(
+tab_mapa, tab_economia, tab_calidad, tab_linaje, tab_pca = st.tabs(
     [
         "Mapa territorial",
         "Indicadores económicos",
         "Calidad de datos",
         "Trazabilidad",
+        "Análisis multivariado (PCA)",
     ]
 )
 
@@ -476,6 +483,55 @@ with tab_linaje:
 
         st.warning("Capa Oro E2 no disponible.")
 
+# ANÁLISIS MULTIVARIADO E3
+
+with tab_pca:
+    st.subheader("Análisis de Componentes Principales (PCA)")
+
+    st.markdown(
+        "Esta sección presentará los resultados del análisis "
+        "multivariado de los municipios de Colima."
+    )
+
+    rutas_pca = {
+        "Puntuaciones": RUTA_PCA_SCORES,
+        "Cargas": RUTA_PCA_CARGAS,
+        "Varianza explicada": RUTA_PCA_VARIANZA,
+    }
+
+    faltantes = [
+        nombre
+        for nombre, ruta in rutas_pca.items()
+        if not ruta.is_file()
+    ]
+
+    if faltantes:
+        st.info(
+            "Los resultados del PCA aún no están disponibles. "
+            "Esta sección se actualizará cuando se incorporen "
+            "los archivos del análisis estadístico."
+        )
+
+    else:
+        try:
+            scores = pd.read_csv(RUTA_PCA_SCORES)
+            cargas = pd.read_csv(RUTA_PCA_CARGAS)
+            varianza = pd.read_csv(RUTA_PCA_VARIANZA)
+
+        except (OSError, ValueError, pd.errors.ParserError) as error:
+            st.error(f"No fue posible cargar los resultados PCA: {error}")
+
+        else:
+            st.success("Resultados PCA cargados correctamente.")
+
+            st.subheader("Puntuaciones municipales")
+            st.dataframe(scores, hide_index=True)
+
+            st.subheader("Cargas de las variables")
+            st.dataframe(cargas, hide_index=True)
+
+            st.subheader("Varianza explicada")
+            st.dataframe(varianza, hide_index=True)
 
 st.divider()
 

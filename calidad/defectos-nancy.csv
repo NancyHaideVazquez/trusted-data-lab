@@ -22,3 +22,5 @@ numero,fecha,tipo,fase_introducido,fase_eliminado,minutos_correccion,defecto_ori
 21,2026-11-13,Estadístico,Análisis estadístico,,5,ARIMA(3 0 0),El modelo seleccionado por menor RMSE no superó Ljung-Box; se documentó la limitación de autocorrelación residual sin afirmar que estuviera resuelta
 22,2026-11-23,entorno,configuracion,pruebas,25,,Plotly no estaba instalado en el entorno local; se instalo la dependencia y se verifico el funcionamiento del tablero
 23,2026-11-23,codigo,codigo,pruebas,15,,AppTest utilizaba una ruta relativa incorrecta; se corrigio mediante pathlib y se aprobaron las ocho pruebas del tablero
+24,2026-11-28,Importación,Construcción,Pruebas,,src/ejecutar_reduccion.py,ModuleNotFoundError al importar reduccion durante las pruebas con pytest; se corrigió la importación para permitir la ejecución del módulo y se verificó con pruebas aprobadas
+25,2026-11-28,Validación,Construcción,Pruebas,,tests y archivos src,GitHub Actions falló por 17 observaciones de Ruff relacionadas con importaciones variables sin utilizar atributos mutables y una afirmación inválida; se corrigieron y verificaron 207 pruebas con 65 por ciento de cobertura

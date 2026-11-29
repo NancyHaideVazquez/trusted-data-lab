@@ -1,0 +1,11 @@
+configuracion,replica,tiempo_s,memoria_pico_mib,errores
+antes,1,5.457586,192.754,0
+antes,2,3.481582,192.59,0
+antes,3,3.454687,193.023,0
+antes,4,3.368183,192.57,0
+antes,5,3.475744,192.613,0
+despues,1,2.668358,122.922,0
+despues,2,2.061134,123.527,0
+despues,3,2.077794,122.988,0
+despues,4,1.9476,123.254,0
+despues,5,1.914469,123.125,0

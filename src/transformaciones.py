@@ -1,8 +1,8 @@
 
 """T07 - Normalizacion y estandarizacion de datos."""
 
+import numpy as np
 import pandas as pd
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 
 def escalar_datos(df, columna="valor", parametros=None):
@@ -32,23 +32,22 @@ def escalar_datos(df, columna="valor", parametros=None):
     resultado[columna + "_zscore"] = float("nan")
 
     if parametros is None:
-        minmax = MinMaxScaler()
-        zscore = StandardScaler()
-
-        valores = resultado.loc[validos, [columna]]
-
-        minmax.fit(valores)
-        zscore.fit(valores)
+        valores = resultado.loc[validos, columna].to_numpy(dtype=np.float64)
+        minimo = float(np.min(valores))
+        maximo = float(np.max(valores))
+        media = float(np.mean(valores))
+        # StandardScaler utiliza desviacion poblacional (ddof=0).
+        desviacion = float(np.std(valores, ddof=0))
+        # StandardScaler.scale_ vale 1.0 para una columna constante.
+        if desviacion == 0.0:
+            desviacion = 1.0
 
         parametros = {
             "columna": columna,
-            "minmax": {
-                "minimo": float(minmax.data_min_[0]),
-                "maximo": float(minmax.data_max_[0])
-            },
+            "minmax": {"minimo": minimo, "maximo": maximo},
             "zscore": {
-                "media": float(zscore.mean_[0]),
-                "desviacion_estandar": float(zscore.scale_[0])
+                "media": media,
+                "desviacion_estandar": desviacion
             }
         }
 
