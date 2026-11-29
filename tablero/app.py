@@ -33,15 +33,19 @@ st.set_page_config(
 st.title("Observatorio de Vivienda y Costos de Colima")
 
 st.caption(
-    "Trusted Data Lab | Entrega E2 | "
+    "Trusted Data Lab | Entrega E3 | "
     "Ingeniería de Datos, Estadística y Calidad"
 )
 
 st.markdown(
     """
-    Este observatorio integra información económica nacional
-    y datos geoespaciales del estado de Colima, con énfasis
+    Este observatorio integra información económica nacional,
+    datos geoespaciales e indicadores censales de vivienda
+    de los diez municipios del estado de Colima, con énfasis
     territorial en Colima y Villa de Álvarez.
+
+    Explora indicadores territoriales, tendencias económicas,
+    calidad de datos, trazabilidad y análisis multivariado.
     """
 )
 
@@ -96,6 +100,14 @@ municipios["superficie_km2"] = (
 )
 
 
+st.info(
+    "Alcance de los datos: vivienda del Censo 2020, "
+    "Marco Geoestadístico 2026 e indicadores económicos "
+    "de cobertura nacional. Los indicadores censales "
+    "no representan mediciones actuales ni precios de vivienda."
+)
+
+
 # Indicadores generales
 
 col1, col2, col3, col4 = st.columns(4)
@@ -123,6 +135,16 @@ st.divider()
 # Filtros territoriales
 
 st.sidebar.header("Filtros del observatorio")
+
+st.sidebar.caption(
+    "Selecciona un municipio para explorar "
+    "sus características territoriales."
+)
+
+st.sidebar.info(
+    "El filtro municipal no modifica las "
+    "series económicas nacionales."
+)
 
 opciones = ["Todos"] + sorted(
     municipios["nomgeo"].unique().tolist()
