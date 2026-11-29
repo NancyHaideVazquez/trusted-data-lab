@@ -1,0 +1,14 @@
+{
+  "n": 10,
+  "p": 6,
+  "rango": 6,
+  "faltantes": 0,
+  "mardia_b1": 24.69055399976839,
+  "mardia_b2": 39.25697507828649,
+  "asimetria_chi2": 41.150923332947315,
+  "asimetria_gl": 56,
+  "asimetria_p_asintotico": 0.9313849773866604,
+  "curtosis_z": -1.4108995798863682,
+  "curtosis_p_asintotico": 0.15827422607451058,
+  "advertencia": "n=10: aproximaciones asintóticas poco fiables; PCA exploratorio."
+}

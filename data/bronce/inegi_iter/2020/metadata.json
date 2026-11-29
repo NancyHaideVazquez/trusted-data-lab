@@ -1,0 +1,22 @@
+{
+    "fuente":  "INEGI",
+    "producto":  "Censo de Poblacion y Vivienda 2020 - ITER",
+    "entidad":  "Colima",
+    "clave_entidad":  "06",
+    "anio_referencia":  2020,
+    "url_descarga":  "https://www.inegi.org.mx/contenidos/programas/ccpv/iter/zip/iter2020/iter_06csv20.zip",
+    "archivo":  "iter_06csv20.zip",
+    "archivo_interno":  "ITER_06CSV20.csv",
+    "bytes":  137851,
+    "sha256":  "6e025388cb7047a4ef487f28a4d4eeba843750b91861a8b5a69d8802028656c8",
+    "fecha_descarga_estimada_utc":  "2026-11-29T09:25:21Z",
+    "fecha_ingesta_exacta_utc":  null,
+    "evidencia_procedencia":  "Zone.Identifier y CreationTimeUtc del archivo original",
+    "filas_originales":  1259,
+    "columnas_originales":  286,
+    "municipios_utilizados":  10,
+    "variables_pca":  6,
+    "licencia":  "Terminos de Libre Uso de la Informacion del INEGI",
+    "url_terminos":  "https://www.inegi.org.mx/inegi/terminos.html",
+    "atribucion":  "Fuente: INEGI, Censo de Poblacion y Vivienda 2020, Principales Resultados por Localidad (ITER), Colima."
+}

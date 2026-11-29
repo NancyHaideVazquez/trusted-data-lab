@@ -65,3 +65,9 @@ logs/*
 
 # Producto geoespacial verificado de E2
 !data/plata/municipios_colima_2026.gpkg
+
+
+# Resultados multivariados verificados de E3
+!data/oro/e3_pca_scores.csv
+!data/oro/e3_pca_cargas.csv
+!data/oro/e3_varianza_pca.csv
