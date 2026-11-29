@@ -235,7 +235,22 @@ with tab_mapa:
 
     columna_mapa = indicadores_mapa[indicador_mapa]
 
-    geojson = mapa_datos.__geo_interface__
+    # Excluir las islas lejanas solo de la visualizacion.
+    mapa_visual = mapa_datos.explode(
+        index_parts=False,
+        ignore_index=True,
+    )
+
+    mapa_visual = mapa_visual.loc[
+        mapa_visual.geometry.representative_point().x > -106
+    ].copy()
+
+    mapa_visual = mapa_visual.dissolve(
+        by="cvegeo",
+        as_index=False,
+    )
+
+    geojson = mapa_visual.__geo_interface__
 
     # Centrar la vista continental sin eliminar territorios insulares.
     if municipio == "Todos" or puntos.empty:
@@ -274,7 +289,7 @@ with tab_mapa:
             )
 
     figura = px.choropleth_map(
-        mapa_datos,
+        mapa_visual,
         geojson=geojson,
         locations="cvegeo",
         featureidkey="properties.cvegeo",
@@ -349,7 +364,7 @@ with tab_mapa:
         "El Marco Geoestadístico incluye geometrías insulares "
         "del archipiélago de Revillagigedo, asociadas "
         "geoestadísticamente a Manzanillo y Tecomán. "
-        "La vista inicial prioriza el territorio continental."
+        "Las islas lejanas se excluyen de esta visualización, no de los datos originales."
     )
 
     st.subheader("Municipios seleccionados")
