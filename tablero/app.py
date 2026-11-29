@@ -1706,6 +1706,126 @@ with tab_calidad:
         st.warning("Matriz multivariada no disponible.")
 
 
+    st.divider()
+
+    st.subheader("Distribución de registros económicos por fuente")
+
+    if oro is not None and not oro.empty:
+
+        distribucion = (
+            oro.groupby("fuente", as_index=False)
+            .agg(
+                registros=("valor", "size"),
+                inicio=("periodo", "min"),
+                fin=("periodo", "max"),
+            )
+        )
+
+        distribucion["fuente"] = (
+            distribucion["fuente"].str.upper()
+        )
+
+        total_fuentes = int(
+            distribucion["registros"].sum()
+        )
+
+        distribucion["porcentaje"] = (
+            distribucion["registros"]
+            / total_fuentes * 100
+        )
+
+        figura_distribucion_fuentes = px.pie(
+            distribucion,
+            names="fuente",
+            values="registros",
+            hole=0.65,
+            color="fuente",
+            color_discrete_map={
+                "INEGI": "#2563eb",
+                "BANXICO": "#f59e0b",
+            },
+            hover_data=[
+                "inicio",
+                "fin",
+            ],
+            height=400,
+        )
+
+        figura_distribucion_fuentes.update_traces(
+            textinfo="label+percent",
+        )
+
+        figura_distribucion_fuentes.add_annotation(
+            text=f"{total_fuentes:,}",
+            x=0.5,
+            y=0.5,
+            font={"size": 30},
+            showarrow=False,
+        )
+
+        d1, d2 = st.columns([1, 1])
+
+        with d1:
+
+            st.plotly_chart(
+                figura_distribucion_fuentes,
+                width="stretch",
+                key="distribucion_fuentes_oro",
+            )
+
+        with d2:
+
+            st.markdown("**Cobertura temporal por fuente**")
+
+            tabla_fuentes = distribucion.copy()
+
+            tabla_fuentes["inicio"] = (
+                tabla_fuentes["inicio"].dt.strftime("%Y-%m")
+            )
+
+            tabla_fuentes["fin"] = (
+                tabla_fuentes["fin"].dt.strftime("%Y-%m")
+            )
+
+            tabla_fuentes["porcentaje"] = (
+                tabla_fuentes["porcentaje"].round(2)
+            )
+
+            tabla_fuentes = tabla_fuentes.rename(
+                columns={
+                    "fuente": "Fuente",
+                    "registros": "Registros",
+                    "inicio": "Primer periodo",
+                    "fin": "Último periodo",
+                    "porcentaje": "Participación (%)",
+                }
+            )
+
+            st.dataframe(
+                tabla_fuentes,
+                width="stretch",
+                hide_index=True,
+            )
+
+        st.caption(
+            "Distribución calculada sobre la capa Oro económica. "
+            "Cada registro corresponde a una observación mensual. "
+            "La cantidad de registros no representa una medida "
+            "de importancia o calidad de cada institución."
+        )
+
+        st.caption(
+            "Las series tienen cobertura nacional y no se "
+            "modifican mediante el filtro municipal."
+        )
+
+    else:
+
+        st.warning(
+            "La capa Oro económica no está disponible."
+        )
+
+
 # TRAZABILIDAD
 
 with tab_linaje:
