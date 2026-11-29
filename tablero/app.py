@@ -182,30 +182,122 @@ with tab_mapa:
         "clasificacion",
     ] = "Villa de Álvarez"
 
+    indicadores_mapa = {
+        "Distribución original": "clasificacion",
+        "Superficie municipal (km²)": "superficie_km2",
+    }
+
+    ruta_vivienda = RAIZ / "data/reportes/e3_matriz.csv"
+
+    if ruta_vivienda.is_file():
+        try:
+            vivienda = pd.read_csv(
+                ruta_vivienda,
+                dtype={"cvegeo": str},
+            )
+
+            variables_vivienda = {
+                "Disponibilidad de agua (%)": "agua_pct",
+                "Disponibilidad de drenaje (%)": "drenaje_pct",
+                "Disponibilidad de electricidad (%)": "electricidad_pct",
+                "Disponibilidad de lavadora (%)": "lavadora_pct",
+                "Acceso a internet (%)": "internet_pct",
+                "Ocupantes por cuarto": "ocupantes_por_cuarto",
+            }
+
+            columnas = ["cvegeo", *variables_vivienda.values()]
+
+            if not set(columnas).issubset(vivienda.columns):
+                raise ValueError("Faltan indicadores de vivienda.")
+
+            if not vivienda["cvegeo"].is_unique:
+                raise ValueError("Existen claves municipales duplicadas.")
+
+            mapa_datos = mapa_datos.merge(
+                vivienda[columnas],
+                on="cvegeo",
+                how="left",
+                validate="one_to_one",
+            )
+
+            indicadores_mapa.update(variables_vivienda)
+
+        except (OSError, ValueError, pd.errors.ParserError) as error:
+            st.warning(
+                f"No fue posible cargar los indicadores de vivienda: {error}"
+            )
+
+    indicador_mapa = st.selectbox(
+        "Indicador territorial del mapa",
+        list(indicadores_mapa),
+        key="indicador_mapa",
+    )
+
+    columna_mapa = indicadores_mapa[indicador_mapa]
+
     geojson = mapa_datos.__geo_interface__
+
+    # Centrar la vista continental sin eliminar territorios insulares.
+    if municipio == "Todos" or puntos.empty:
+        centro_mapa = {
+            "lat": 19.20,
+            "lon": -103.85,
+        }
+    else:
+        centro_mapa = {
+            "lat": float(puntos["latitud"].mean()),
+            "lon": float(puntos["longitud"].mean()),
+        }
+
+    opciones_mapa = {}
+
+    if columna_mapa == "clasificacion":
+        opciones_mapa["color_discrete_map"] = {
+            "Colima": "#2563eb",
+            "Villa de Álvarez": "#f59e0b",
+            "Otros municipios": "#94a3b8",
+        }
+    else:
+        opciones_mapa["color_continuous_scale"] = "Viridis"
+
+        if columna_mapa.endswith("_pct"):
+            opciones_mapa["range_color"] = (0, 100)
+        elif columna_mapa == "superficie_km2":
+            opciones_mapa["range_color"] = (
+                0,
+                float(municipios["superficie_km2"].max()),
+            )
+        else:
+            opciones_mapa["range_color"] = (
+                0,
+                float(vivienda[columna_mapa].max()),
+            )
 
     figura = px.choropleth_map(
         mapa_datos,
         geojson=geojson,
         locations="cvegeo",
         featureidkey="properties.cvegeo",
-        color="clasificacion",
+        color=columna_mapa,
         hover_name="nomgeo",
-        hover_data=["cvegeo"],
-        color_discrete_map={
-            "Colima": "#2563eb",
-            "Villa de Álvarez": "#f59e0b",
-            "Otros municipios": "#94a3b8",
+        hover_data={
+            "cvegeo": True,
+            "superficie_km2": ":.2f",
         },
-        center={
-            "lat": 19.20,
-            "lon": -103.85,
-        },
-        zoom=8,
+        labels={columna_mapa: indicador_mapa},
+        center=centro_mapa,
+        zoom=8 if municipio == "Todos" else 9,
         map_style="carto-positron",
-        opacity=0.65,
+        opacity=0.75,
         height=600,
+        **opciones_mapa,
     )
+
+    if columna_mapa not in ("clasificacion", "superficie_km2"):
+        st.caption(
+            "Indicadores de vivienda: INEGI, Censo de Población "
+            "y Vivienda 2020, ITER. No representan datos de 2026."
+        )
 
     figura.add_trace(
         go.Scattermap(
