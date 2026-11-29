@@ -43,10 +43,12 @@ def integrar_datos(inegi, banxico, incluir_trazabilidad=False):
         trazabilidad_banxico = obtener_trazabilidad("banxico")
 
         for columna, valor in trazabilidad_inegi.items():
-            datos_inegi[columna] = valor
+            if columna not in datos_inegi.columns:
+                datos_inegi[columna] = valor
 
         for columna, valor in trazabilidad_banxico.items():
-            datos_banxico[columna] = valor
+            if columna not in datos_banxico.columns:
+                datos_banxico[columna] = valor
 
         columnas += [
             "archivo_origen",

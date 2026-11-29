@@ -1,4 +1,4 @@
-
+﻿
 """
 TRUSTED DATA LAB
 Verificacion de fuentes: INEGI y Banxico
@@ -13,12 +13,12 @@ import json
 import os
 import re
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
+from itertools import pairwise
 from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
-
 
 # --------------------------------------------------
 # CONFIGURACION
@@ -83,7 +83,7 @@ def solicitar_json(url, headers=None):
         datos = respuesta.json()
 
         if not isinstance(datos, dict):
-            raise ValueError("La respuesta no es un objeto JSON")
+            raise TypeError("La respuesta no es un objeto JSON")
 
         return datos
 
@@ -115,7 +115,7 @@ def numero(valor):
     try:
         resultado = float(texto)
 
-        if resultado != resultado:
+        if resultado != resultado:  # noqa: PLR0124
             return None
 
         if resultado in (float("inf"), float("-inf")):
@@ -155,9 +155,7 @@ def meses_consecutivos(meses):
     mejor = 1
     actual = 1
 
-    for anterior, siguiente in zip(
-        ordenados, ordenados[1:]
-    ):
+    for anterior, siguiente in pairwise(ordenados):
         if siguiente - anterior == 1:
             actual += 1
         else:
@@ -580,7 +578,7 @@ def main():
 
     reporte = {
         "fecha_verificacion_utc": datetime.now(
-            timezone.utc
+            UTC
         ).isoformat(),
         "proyecto": "Observatorio de Vivienda y Costos de Colima",
         "banxico": {},

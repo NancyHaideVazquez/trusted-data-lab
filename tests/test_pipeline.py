@@ -46,8 +46,14 @@ def configurar_rutas(monkeypatch, tmp_path):
             f"Serie desconocida: {fuente}/{indicador}"
         )
 
-    def cargar_dataframe_falso(ruta):
-        return pd.read_json(ruta)
+    def consolidar_capturas_falso(fuente, indicador):
+        ruta = buscar_historico_falso(fuente, indicador)
+        datos = pd.read_json(ruta)
+
+        datos["archivo_origen"] = ruta.as_posix()
+        datos["fecha_ingesta_utc"] = "2026-11-29T00:00:00+00:00"
+
+        return datos
 
 
     # Ejecutar el diagnostico real con los JSON temporales,
@@ -73,8 +79,8 @@ def configurar_rutas(monkeypatch, tmp_path):
 
     monkeypatch.setattr(
         pipeline,
-        "cargar_dataframe",
-        cargar_dataframe_falso
+        "consolidar_capturas",
+        consolidar_capturas_falso
     )
 
     # 3. Redirigir las salidas del pipeline
@@ -209,7 +215,24 @@ def test_pipeline_publica_oro(monkeypatch, tmp_path):
     )
 
     assert len(datos) == 4
-    assert len(datos.columns) == 8
+    columnas_esperadas = {
+        "periodo",
+        "fuente",
+        "serie_id",
+        "indicador",
+        "valor",
+        "unidad",
+        "metodo",
+        "cobertura",
+        "archivo_origen",
+        "fecha_ingesta_utc",
+        "mes_calendario_cerrado",
+    }
+
+    assert set(datos.columns) == columnas_esperadas
+    assert datos["archivo_origen"].notna().all()
+    assert datos["fecha_ingesta_utc"].notna().all()
+    assert datos["mes_calendario_cerrado"].notna().all()
 
 
 def test_pipeline_oro_conserva_series(monkeypatch, tmp_path):

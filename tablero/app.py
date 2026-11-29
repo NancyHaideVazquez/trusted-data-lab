@@ -11,7 +11,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 RUTA_MAPA = RAIZ / "data/plata/municipios_colima_2026.gpkg"
 
-RUTA_ORO = RAIZ / "data/oro/indicadores_mensuales_e2.csv"
+RUTA_VIVIENDA = RAIZ / "data/plata/vivienda_municipal_censo2020.csv"
+
+RUTA_ORO = RAIZ / "data/oro/indicadores_mensuales.csv"
 
 RUTA_PCA_SCORES = RAIZ / "data/oro/e3_pca_scores.csv"
 
@@ -257,6 +259,118 @@ with tab_mapa:
     )
 
 
+# VIVIENDA MUNICIPAL - CENSO 2020
+
+with tab_mapa:
+    st.subheader("Vivienda por municipio - Censo 2020")
+
+    st.caption(
+        "Datos municipales oficiales del Censo de Poblacion "
+        "y Vivienda 2020 de INEGI. No representan estimaciones de 2026."
+    )
+
+    if RUTA_VIVIENDA.is_file():
+        vivienda = pd.read_csv(
+            RUTA_VIVIENDA,
+            dtype={"cvegeo": str},
+        )
+
+        indicadores_vivienda = {
+            "Viviendas particulares habitadas": "VIVPAR_HAB",
+            "Total de viviendas habitadas": "TVIVHAB",
+            "Viviendas con electricidad": "VPH_C_ELEC",
+            "Viviendas con agua entubada": "VPH_AGUADV",
+            "Viviendas con drenaje": "VPH_DRENAJ",
+        }
+
+        indicador_vivienda = st.selectbox(
+            "Indicador municipal de vivienda",
+            list(indicadores_vivienda),
+        )
+
+        columna = indicadores_vivienda[indicador_vivienda]
+
+        datos_vivienda = vivienda[
+            ["cvegeo", "municipio", columna]
+        ].sort_values(columna, ascending=False)
+
+        st.bar_chart(
+            datos_vivienda,
+            x="municipio",
+            y=columna,
+        )
+
+        st.dataframe(
+            datos_vivienda,
+            width="stretch",
+            hide_index=True,
+        )
+
+        st.subheader("Distribucion geografica de vivienda")
+
+        mapa_vivienda = mapa_datos.merge(
+            vivienda[["cvegeo", "municipio", columna]],
+            on="cvegeo",
+            how="left",
+            validate="one_to_one",
+        )
+
+        if mapa_vivienda[columna].isna().any():
+            st.error(
+                "Existen municipios sin datos censales. "
+                "No se puede mostrar el mapa tematico."
+            )
+        else:
+            figura_vivienda = px.choropleth_map(
+                mapa_vivienda,
+                geojson=mapa_vivienda.__geo_interface__,
+                locations="cvegeo",
+                featureidkey="properties.cvegeo",
+                color=columna,
+                hover_name="municipio",
+                hover_data={
+                    "cvegeo": True,
+                    columna: ":,",
+                },
+                color_continuous_scale="Blues",
+                center={
+                    "lat": 19.20,
+                    "lon": -103.85,
+                },
+                zoom=8,
+                map_style="carto-positron",
+                opacity=0.75,
+                height=600,
+            )
+
+            figura_vivienda.update_layout(
+                margin={"r": 0, "t": 0, "l": 0, "b": 0},
+                coloraxis_colorbar_title=columna,
+            )
+
+            st.plotly_chart(
+                figura_vivienda,
+                width="stretch",
+            )
+
+            st.caption(
+                "Fuente: INEGI, Censo 2020. "
+                "Poligonos: Marco Geoestadistico 2026. "
+                "La representacion utiliza valores absolutos, "
+                "no tasas ni densidades."
+            )
+
+        st.caption(
+            "Los valores son cantidades absolutas. "
+            "Los indicadores pueden tener diferentes universos "
+            "de referencia y no deben interpretarse como porcentajes."
+        )
+    else:
+        st.warning(
+            "No se encontro la tabla municipal del Censo 2020."
+        )
+
+
 # INDICADORES ECONOMICOS
 
 with tab_economia:
@@ -311,6 +425,30 @@ with tab_economia:
             ]
 
         datos = datos.sort_values("periodo")
+
+        if "mes_calendario_cerrado" in datos.columns:
+            abiertos = datos[
+                datos["mes_calendario_cerrado"].astype(str).str.lower()
+                == "false"
+            ]
+
+            if not abiertos.empty:
+                st.warning(
+                    "El periodo seleccionado incluye meses calendario "
+                    "abiertos. Sus promedios son provisionales y "
+                    "pueden cambiar al recibirse nuevas observaciones."
+                )
+
+            st.caption(
+                "El cierre calendario no certifica que la cobertura "
+                "de datos del mes est? completa."
+            )
+        else:
+            st.info(
+                "Esta versi?n de Oro todav?a no incluye el indicador "
+                "de cierre calendario. No es posible identificar "
+                "autom?ticamente los periodos provisionales."
+            )
 
         if datos.empty:
 
@@ -465,23 +603,29 @@ with tab_linaje:
 
     if oro is not None:
 
-        st.dataframe(
-            oro[
-                [
-                    "periodo",
-                    "fuente",
-                    "serie_id",
-                    "archivo_origen",
-                    "fecha_ingesta_utc",
-                ]
-            ],
-            width="stretch",
-            hide_index=True,
-        )
+        columnas_linaje = [
+            "periodo",
+            "fuente",
+            "serie_id",
+            "archivo_origen",
+            "fecha_ingesta_utc",
+        ]
+
+        if all(columna in oro.columns for columna in columnas_linaje):
+            st.dataframe(
+                oro[columnas_linaje],
+                width="stretch",
+                hide_index=True,
+            )
+        else:
+            st.warning(
+                "La version publicada de Oro todavia no incluye "
+                "trazabilidad. Pendiente de actualizar el pipeline."
+            )
 
     else:
 
-        st.warning("Capa Oro E2 no disponible.")
+        st.warning("Capa Oro no disponible.")
 
 # ANÁLISIS MULTIVARIADO E3
 

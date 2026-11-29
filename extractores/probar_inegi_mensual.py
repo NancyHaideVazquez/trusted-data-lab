@@ -1,7 +1,7 @@
 
 import math
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from extractores.base import ExtractorEtico
 from extractores.inegi import construir_url
@@ -15,7 +15,7 @@ INDICADORES = {
 
 def validar_meses(observaciones):
     meses = set()
-    mes_actual = datetime.now(timezone.utc)
+    mes_actual = datetime.now(UTC)
     limite = mes_actual.year * 12 + mes_actual.month - 1
 
     for obs in observaciones:
@@ -110,7 +110,7 @@ def main():
                 print("Cumple 36 meses:", cumple_meses)
                 print("Cumple criterio completo:", cumple)
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - Continuar con otros indicadores
                 print("ERROR:", type(error).__name__, str(error))
 
 if __name__ == "__main__":

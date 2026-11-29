@@ -38,6 +38,9 @@ def preparar_oro(datos_plata):
 
     columnas.extend(presentes)
 
+    if "mes_calendario_cerrado" in validados.columns:
+        columnas.append("mes_calendario_cerrado")
+
     oro = validados[columnas].copy()
 
     oro = oro.sort_values(

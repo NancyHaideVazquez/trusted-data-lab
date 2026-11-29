@@ -16,9 +16,8 @@ Uso:
 import argparse
 import time
 
-from .base import guardar_bronce, registrar_ejecucion
 from . import banxico, inegi
-
+from .base import guardar_bronce, registrar_ejecucion
 
 # -----------------------------------------
 # CAPTURA DE BANXICO
@@ -66,7 +65,7 @@ def ejecutar_banxico(modo="oportuno"):
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - Registrar fallos inesperados de captura
 
         duracion = time.time() - inicio
 
@@ -156,7 +155,7 @@ def ejecutar_inegi(modo="oportuno"):
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - Registrar fallos inesperados de captura
 
         duracion = time.time() - inicio
 

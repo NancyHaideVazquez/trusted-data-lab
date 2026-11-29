@@ -1,22 +1,24 @@
 
-from pathlib import Path
 import csv
-from datetime import datetime, timezone
+import json
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pandas as pd
 
+from pipeline.consolidacion import consolidar_capturas
+from pipeline.estado_mensual import agregar_estado_mensual
 from pipeline.publicacion import publicar_tablas
-from src.reduccion import reducir_datos
-from src.integracion import integrar_datos
-from src.cuarentena import separar_cuarentena
+from pipeline.trazabilidad_mensual import agregar_trazabilidad_mensual
 from src.calidad import validar_calidad
-from src.oro import preparar_oro
-
+from src.cuarentena import separar_cuarentena
 from src.diagnostico import buscar_historico, diagnosticar
-from src.lectura import cargar_dataframe
-from src.limpieza import limpieza_conservadora
-from src.transformaciones import escalar_datos
 from src.discretizacion import discretizar_datos
+from src.integracion import integrar_datos
+from src.limpieza import limpieza_conservadora
+from src.oro import preparar_oro
+from src.reduccion import reducir_datos
+from src.transformaciones import escalar_datos
 
 BASE = Path(__file__).resolve().parent.parent
 
@@ -49,6 +51,16 @@ SALIDA_REPORTE = (
 RUTA_BITACORA = BASE / "logs/pipeline_ejecuciones.csv"
 
 
+def ruta_para_bitacora(ruta):
+    """Usa rutas relativas cuando el archivo pertenece al repositorio."""
+    ruta = Path(ruta).resolve()
+
+    try:
+        return ruta.relative_to(BASE.resolve()).as_posix()
+    except ValueError:
+        return ruta.as_posix()
+
+
 def registrar_ejecucion(
     ruta_inegi,
     ruta_banxico,
@@ -67,7 +79,7 @@ def registrar_ejecucion(
 
     registro = {
         "fecha_utc": datetime.now(
-            timezone.utc
+            UTC
         ).isoformat(),
         "archivo_inegi": str(ruta_inegi),
         "archivo_banxico": str(ruta_banxico),
@@ -77,10 +89,10 @@ def registrar_ejecucion(
         "filas_integradas": filas_integradas,
         "filas_validas": filas_validas,
         "filas_invalidas": filas_rechazadas,
-        "salida_plata": str(SALIDA_PLATA),
-        "salida_oro": str(SALIDA_ORO),
-        "salida_cuarentena": str(SALIDA_CUARENTENA),
-        "salida_reporte": str(SALIDA_REPORTE),
+        "salida_plata": ruta_para_bitacora(SALIDA_PLATA),
+        "salida_oro": ruta_para_bitacora(SALIDA_ORO),
+        "salida_cuarentena": ruta_para_bitacora(SALIDA_CUARENTENA),
+        "salida_reporte": ruta_para_bitacora(SALIDA_REPORTE),
         "estado": "EXITOSO",
     }
 
@@ -165,7 +177,7 @@ def analizar_transformaciones(datos, fuente):
 
 
 
-def ejecutar_pipeline():
+def ejecutar_pipeline(dry_run=False):
     print("T13 - PIPELINE AUTOMATIZADO")
 
     # 1. Localizar archivos historicos de Bronce
@@ -176,8 +188,17 @@ def ejecutar_pipeline():
     print("Bronce Banxico:", ruta_banxico.name)
 
     # 2. Leer los JSON originales sin modificarlos
-    crudo_inegi = cargar_dataframe(ruta_inegi)
-    crudo_banxico = cargar_dataframe(ruta_banxico)
+    crudo_inegi = consolidar_capturas("inegi", "910402")
+    crudo_banxico = consolidar_capturas("banxico", "SF43783")
+
+    print(
+        "Archivos consolidados INEGI:",
+        crudo_inegi["archivo_origen"].nunique()
+    )
+    print(
+        "Archivos consolidados Banxico:",
+        crudo_banxico["archivo_origen"].nunique()
+    )
 
 
     # Diagnosticar los archivos originales sin escribir reportes
@@ -199,11 +220,11 @@ def ejecutar_pipeline():
     )
 
     # 3. Normalizar y detectar atípicos sin eliminar registros
-    inegi, reporte_inegi, iqr_inegi = limpieza_conservadora(
+    inegi, _, _ = limpieza_conservadora(
         crudo_inegi, "inegi"
     )
 
-    banxico, reporte_banxico, iqr_banxico = limpieza_conservadora(
+    banxico, _, _ = limpieza_conservadora(
         crudo_banxico, "banxico"
     )
 
@@ -223,6 +244,9 @@ def ejecutar_pipeline():
 
     # 4. Reducir Banxico a meses
     banxico_mensual = reducir_datos(banxico)
+    banxico_mensual = agregar_trazabilidad_mensual(
+        banxico, banxico_mensual
+    )
     print("Banxico mensual:", len(banxico_mensual))
 
     # T07 y T08: analizar cada indicador por separado
@@ -231,8 +255,13 @@ def ejecutar_pipeline():
 
     # 5. Integrar sin publicar todavía
     integrado = integrar_datos(
-        inegi, banxico_mensual
+        inegi, banxico_mensual, incluir_trazabilidad=True
     )
+
+    integrado = agregar_estado_mensual(
+        integrado, datetime.now(UTC)
+    )
+
     print("Integrados:", len(integrado))
 
     # 6. Separar registros inválidos
@@ -282,26 +311,31 @@ def ejecutar_pipeline():
 
 
     # 11. Publicar las cuatro salidas de forma protegida
-    publicar_tablas({
-        SALIDA_PLATA: validos,
-        SALIDA_ORO: datos_oro,
-        SALIDA_CUARENTENA: rechazados,
-        SALIDA_REPORTE: reporte
-    })
+    if not dry_run:
+        publicar_tablas({
+            SALIDA_PLATA: validos,
+            SALIDA_ORO: datos_oro,
+            SALIDA_CUARENTENA: rechazados,
+            SALIDA_REPORTE: reporte,
+        })
 
-
-    # 12. Registrar la ejecución exitosa en la bitácora
-    registrar_ejecucion(
-        ruta_inegi=ruta_inegi,
-        ruta_banxico=ruta_banxico,
-        filas_inegi=len(inegi),
-        filas_banxico=len(banxico),
-        filas_banxico_mensual=len(banxico_mensual),
-        filas_integradas=len(integrado),
-        filas_validas=len(validos),
-        filas_rechazadas=len(rechazados),
-    )
-
+        # Registrar solamente las ejecuciones publicadas.
+        registrar_ejecucion(
+            ruta_inegi=json.dumps(
+                sorted(crudo_inegi["archivo_origen"].unique().tolist()),
+                ensure_ascii=False,
+            ),
+            ruta_banxico=json.dumps(
+                sorted(crudo_banxico["archivo_origen"].unique().tolist()),
+                ensure_ascii=False,
+            ),
+            filas_inegi=len(inegi),
+            filas_banxico=len(banxico),
+            filas_banxico_mensual=len(banxico_mensual),
+            filas_integradas=len(integrado),
+            filas_validas=len(validos),
+            filas_rechazadas=len(rechazados),
+        )
 
     print("Validos:", len(validos))
     print("Rechazados:", len(rechazados))
@@ -309,7 +343,7 @@ def ejecutar_pipeline():
     print("Oro:", SALIDA_ORO)
     print("Cuarentena:", SALIDA_CUARENTENA)
     print("Reporte:", SALIDA_REPORTE)
-    print("Pipeline completado correctamente.")
+    print("Pipeline validado sin publicar." if dry_run else "Pipeline completado correctamente.")
 
 
 
