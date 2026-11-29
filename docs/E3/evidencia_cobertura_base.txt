@@ -1,0 +1,91 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\david\Desktop\trabajo ing de datos\trusted-data-lab-e3
+plugins: anyio-4.16.0, platformdirs-4.14.8, cov-7.1.0, typeguard-4.6.1
+collected 249 items
+
+tests\test_analisis_anova_e2.py ...                                      [  1%]
+tests\test_analisis_e1.py ......                                         [  3%]
+tests\test_calidad.py .........                                          [  7%]
+tests\test_confirmacion_x05.py ....                                      [  8%]
+tests\test_cuarentena.py ..........                                      [ 12%]
+tests\test_discretizacion.py ...........                                 [ 17%]
+tests\test_ejecutar_integracion_e3.py .                                  [ 17%]
+tests\test_ejecutar_oro_e3.py ....                                       [ 19%]
+tests\test_ejecutar_reduccion_e3.py .                                    [ 19%]
+tests\test_ejecutores_e1.py ........                                     [ 22%]
+tests\test_evaluar_banxico_sarima_e3.py ...                              [ 24%]
+tests\test_experimento_anova_e2.py ...                                   [ 25%]
+tests\test_geoespacial.py ........                                       [ 28%]
+tests\test_integracion.py ........                                       [ 31%]
+tests\test_lectura.py ..............                                     [ 37%]
+tests\test_limpieza.py .....................                             [ 45%]
+tests\test_manova_e3.py ............                                     [ 50%]
+tests\test_mapa_colima_e3.py .....                                       [ 52%]
+tests\test_metricas_iso25012.py .                                        [ 53%]
+tests\test_modelos_estadisticos.py ..................                    [ 60%]
+tests\test_multivariado_e3.py ............                               [ 65%]
+tests\test_pipeline.py .........                                         [ 68%]
+tests\test_pronostico_final_e3.py .....                                  [ 70%]
+tests\test_pronosticos_e3.py .............                               [ 75%]
+tests\test_publicacion.py ...                                            [ 77%]
+tests\test_reduccion.py ....                                             [ 78%]
+tests\test_tablero.py .........                                          [ 82%]
+tests\test_tablero_e3.py ............                                    [ 87%]
+tests\test_tablero_economia.py ......                                    [ 89%]
+tests\test_transformaciones.py ..........                                [ 93%]
+tests\test_trazabilidad_e2.py ......                                     [ 95%]
+tests\test_union_espacial.py ..........                                  [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.13-final-0 _______________
+
+Name                                      Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------
+pipeline\ejecutar_pipeline.py                94     12    87%   131, 137-164, 243, 317
+pipeline\publicacion.py                      45      4    91%   76-78, 83
+src\__init__.py                               0      0   100%
+src\analisis_anova_3_2_e2.py                 98      1    99%   214
+src\analisis_estacionariedad.py              77      3    96%   43, 119, 170
+src\analisis_factorial_2_3_e2.py             43     43     0%   3-85
+src\analisis_factorial_2_4_e2.py             31     31     0%   3-54
+src\analisis_factorial_bloques_e2.py         89     89     0%   4-221
+src\analisis_faltantes.py                    22      1    95%   66
+src\analisis_fraccionado_2_4_e2.py           40     40     0%   1-91
+src\calidad.py                                9      0   100%
+src\comparacion_factorial_2_4_e2.py          41     41     0%   1-112
+src\cuarentena.py                            50      7    86%   34, 92, 99, 125, 131, 150, 183
+src\diagnostico.py                           84     26    69%   18-28, 103, 148-152, 184-215, 219
+src\discretizacion.py                        21      0   100%
+src\ejecutar_calidad.py                      33      3    91%   9-10, 68
+src\ejecutar_cuarentena.py                   31      3    90%   8-9, 70
+src\ejecutar_discretizacion.py               30      1    97%   75
+src\ejecutar_escalado.py                     24      1    96%   48
+src\ejecutar_integracion.py                  31      3    90%   7-8, 73
+src\ejecutar_oro_e2.py                       38      4    89%   17, 54, 70, 98
+src\ejecutar_reduccion.py                    25      3    88%   8-9, 47
+src\evaluar_banxico_sarima.py                52      1    98%   131
+src\experimento_anova_3_2_e2.py              60     21    65%   76-149, 153
+src\experimento_confirmacion_x05_e2.py      141     57    60%   49-87, 157-160, 261-356, 360
+src\experimento_factorial_2_4_e2.py          60     60     0%   3-154
+src\experimento_factorial_bloques_e2.py      55     55     0%   4-141
+src\experimento_factorial_e2.py              53     53     0%   3-134
+src\geoespacial.py                           96     43    55%   47, 64, 69, 75, 78, 81, 84, 87, 90, 98, 149-190, 194-214
+src\graficas_comparacion_2_4_e2.py           59     59     0%   3-129
+src\graficas_factorial_e2.py                 61     61     0%   3-99
+src\integracion.py                           30      0   100%
+src\lectura.py                              101     12    88%   37, 54, 77, 83, 151-152, 165-170
+src\limpieza.py                             210     55    74%   59-61, 69, 72, 115, 117, 119, 121, 123, 125, 137, 141, 145, 148, 159, 161, 176, 185, 194, 235, 237, 239, 241, 243, 247, 249, 253, 313, 315, 318, 381-401, 405-409
+src\main.py                                   5      5     0%   4-12
+src\mapa_colima.py                           73      2    97%   83, 219
+src\metricas_iso25012.py                     61      0   100%
+src\modelos_pronostico.py                   153     20    87%   74, 479-526, 533
+src\oro.py                                   15      2    87%   34, 48
+src\pronostico_final.py                     118     16    86%   148, 302-343, 350
+src\reduccion.py                             11      0   100%
+src\transformaciones.py                      37      2    95%   29, 74
+src\trazabilidad.py                          18      2    89%   31, 41
+src\union_espacial.py                        47     19    60%   20, 23, 66, 76, 79, 86-139, 143
+-----------------------------------------------------------------------
+TOTAL                                      2472    861    65%
+======================= 249 passed in 65.84s (0:01:05) ========================

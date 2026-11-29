@@ -10,3 +10,7 @@ numero,fecha,tipo,fase_introducido,fase_eliminado,minutos_correccion,defecto_ori
 9,2026-11-23,integracion,integracion,integracion,,,Push rechazado por cambios remotos de capturas automaticas y resuelto mediante git pull --rebase
 10,2026-11-23,entorno,configuracion,pruebas,,,DuckDB no disponible en el entorno local; se instalo y verifico la lectura de 564 registros
 11,2026-11-23,estandar,codigo,pruebas,,,Ruff detecto BLE001 en experimento_confirmacion_x05_e2.py; se justifico la captura general de excepciones mediante noqa localizado y se verifico Ruff en src y tests
+12,2026-11-29,estandar,codigo,revision,,e3,Correccion de observaciones Ruff en scripts de optimizacion mediante commit 76840e1
+13,2026-11-29,datos,codigo,pruebas,,tablero/app.py,Error ArrowInvalid por tipos mixtos en serie_id corregido mediante lectura como texto
+14,2026-11-29,estadistico,codigo,pruebas,,e3/manova.py,Valores p mostrados como cero por perdida de precision corregidos mediante scipy.stats.f.sf
+15,2026-11-29,estandar,codigo,revision,,e3/manova.py,Observacion SIM117 corregida mediante Ruff y verificada con pruebas automatizadas

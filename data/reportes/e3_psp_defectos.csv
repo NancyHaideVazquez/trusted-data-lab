@@ -1,0 +1,41 @@
+integrante,numero,etapa,fase_introducido,fase_eliminado,corregido_registrado,minutos_correccion,descripcion
+david,1,E0,codigo,pruebas,True,15.0,Error de importacion en el script por no llamar correctamente a la clase ExtractorEtico
+david,2,E0,codigo,pruebas,True,30.0,Error HTTP 400 en INEGI causado por armar incorrectamente la URL con el parametro ?type=json
+david,3,E0,codigo,pruebas,True,20.0,"El indicador de INEGI por defecto no era mensual, lo que generaba solo 16 periodos en lugar de los 36 requeridos"
+david,4,E0,documentacion,revision,True,10.0,"El archivo .gitignore estaba bloqueando la subida de la carpeta data/bronce, impidiendo subir la evidencia"
+david,5,E0,pruebas,revision,True,15.0,El primer workflow de GitHub Actions fallo por un error de sintaxis en el archivo YAML (traduccion de palabras clave al español)
+david,6,E2,documentacion,revision,True,20.0,Espacios finales detectados mediante git diff --check y corregidos durante la revision documental de E2
+david,7,E2,codigo,pruebas,True,30.0,Imports desordenados detectados por Ruff y corregidos en el commit 2622d2e
+david,8,E2,documentacion,revision,True,,Formato incorrecto al final de iso25012.md corregido en el commit e2c8cb0
+david,9,E2,integracion,integracion,True,,Push rechazado por cambios remotos de capturas automaticas y resuelto mediante git pull --rebase
+david,10,E2,configuracion,pruebas,True,,DuckDB no disponible en el entorno local; se instalo y verifico la lectura de 564 registros
+david,11,E2,codigo,pruebas,True,,Ruff detecto BLE001 en experimento_confirmacion_x05_e2.py; se justifico la captura general de excepciones mediante noqa localizado y se verifico Ruff en src y tests
+david,12,E3,codigo,revision,True,,Correccion de observaciones Ruff en scripts de optimizacion mediante commit 76840e1
+david,13,E3,codigo,pruebas,True,,Error ArrowInvalid por tipos mixtos en serie_id corregido mediante lectura como texto
+david,14,E3,codigo,pruebas,True,,Valores p mostrados como cero por perdida de precision corregidos mediante scipy.stats.f.sf
+david,15,E3,codigo,revision,True,,Observacion SIM117 corregida mediante Ruff y verificada con pruebas automatizadas
+nancy,1,E0,configuracion,configuracion,True,25.0,Token de INEGI y Banxico obtenido y verificado mediante consultas a las APIs
+nancy,2,E0,codigo,revision,True,10.0,Se ajustaron versiones de base.py
+nancy,3,E0,configuracion,configuracion,True,15.0,Problema de lectura de TDL_CONTACTO desde .env
+nancy,4,E0,configuracion,pruebas,True,15.0,Se tuvieron que ajustar los requerimientos porque faltaban por agregar
+nancy,5,E0,pruebas,pruebas,True,20.0,"Verificacion de respuestas y validacion de historicos; Banxico validado, INEGI fue revisado"
+nancy,6,E0,codigo,pruebas,True,10.0,Ajustes al codigo de verificacion de fuentes y sus comprobaciones
+nancy,7,E0,investigacion,investigacion,True,130.0,Busqueda de series pertinentes de vivienda; el indicador definitivo se resolvio posteriormente
+nancy,8,E0,investigacion,investigacion,True,30.0,Paginas oficiales de consulta de datos no cargaban o no mostraban correctamente sus contenidos
+nancy,9,E0,codigo,pruebas,True,20.0,HTTP 400 por ubicacion 0700; validado HTTP 200 con ubicacion 00
+nancy,10,E0,pruebas,investigacion,True,30.0,ID 865552 no aceptado despues de cambiarlo para obtener 36 periodos; se busco posteriormente otro indicador compatible
+nancy,11,E0,configuracion,configuracion,True,5.0,Ajuste de .gitignore para permitir archivos Bronce y logs/capturas.csv
+nancy,12,E1,codigo,pruebas,True,15.0,El lector JSON no interpretaba la estructura anidada data.bmx.series.datos de Banxico; se corrigió y verificó la lectura de los 26 archivos
+nancy,13,E1,codigo,pruebas,True,5.0,El mensaje de rechazo de Cuarentena era poco claro; se ajustó su redacción
+nancy,14,E1,codigo,pruebas,True,5.0,La prueba fallaba porque esperaba el texto anterior del motivo de rechazo; se actualizó la comprobación
+nancy,15,E1,codigo,integracion,True,20.0,El pipeline no estaba configurado para iniciar la integración desde la capa Bronce; se ajustó el origen de los datos
+nancy,16,E1,integracion,pruebas,True,10.0,Se corrigió la prueba de detención del pipeline ante un error estructural
+nancy,17,E1,integracion,pruebas,True,10.0,Se presentó ValueError porque la transformación necesitaba al menos tres valores distintos; se revisó la condición de entrada
+nancy,18,E1,codigo,pruebas,True,15.0,Un registro duplicado recibía motivos incorrectos de fuente y periodo y valor y frecuencia; se ajustó la asignación de motivos para conservar tres válidos y uno rechazado sin pérdidas
+nancy,19,E1,pruebas,pruebas,True,5.0,PowerShell no encontraba el ejecutable de Gitleaks después de la instalación con winget; se revisó su disponibilidad en el entorno
+nancy,20,E1,pruebas,pruebas,True,18.0,El archivo TOML contenía una marca BOM UTF-8 que impedía leer la configuración; se corrigió la codificación
+nancy,21,E1,analisis,,False,5.0,El modelo seleccionado por menor RMSE no superó Ljung-Box; se documentó la limitación de autocorrelación residual sin afirmar que estuviera resuelta
+nancy,22,E2,configuracion,pruebas,True,25.0,Plotly no estaba instalado en el entorno local; se instalo la dependencia y se verifico el funcionamiento del tablero
+nancy,23,E2,codigo,pruebas,True,15.0,AppTest utilizaba una ruta relativa incorrecta; se corrigio mediante pathlib y se aprobaron las ocho pruebas del tablero
+nancy,24,E3,codigo,pruebas,True,,ModuleNotFoundError al importar reduccion durante las pruebas con pytest; se corrigió la importación para permitir la ejecución del módulo y se verificó con pruebas aprobadas
+nancy,25,E3,codigo,pruebas,True,,GitHub Actions falló por 17 observaciones de Ruff relacionadas con importaciones variables sin utilizar atributos mutables y una afirmación inválida; se corrigieron y verificaron 207 pruebas con 65 por ciento de cobertura

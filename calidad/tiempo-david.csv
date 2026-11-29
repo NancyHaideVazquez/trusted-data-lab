@@ -36,3 +36,12 @@ fecha,inicio,fin,interrupcion_min,fase,actividad
 2026-11-23,,,,analisis,E2 X05 - Confirmacion experimental de rendimiento - 22 min efectivos estimados
 2026-11-23,,,,codigo,E2 - Correccion BLE001 y validacion de Ruff - 30 min efectivos estimados
 2026-11-23,,,15,descanso,E2 - Descansos adicionales
+
+2026-11-29,,,0,configuracion,E3 - Preparacion y correcciones Ruff - 25 min efectivos estimados
+2026-11-29,,,0,analisis,E3 D01 - Investigacion y desarrollo PCA - 27 min efectivos estimados
+2026-11-29,,,0,codigo,E3 F2 - Mejoras del tablero interactivo - 45 min efectivos estimados
+2026-11-29,,,0,analisis,E3 D02 - Desarrollo y documentacion MANOVA - 55 min efectivos estimados
+2026-11-29,,,0,revision,E3 - Revision pruebas y cobertura - 20 min efectivos estimados
+2026-11-29,,,15,descanso,E3 - Descansos declarados
+2026-11-29,,,0,calidad,E3 D03 - Retrospectiva PSP pruebas graficas y evaluacion de modelos de calidad - 46 min efectivos estimados
+2026-11-29,,,12,descanso,E3 D03 - Descansos adicionales declarados
