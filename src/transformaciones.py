@@ -1,8 +1,8 @@
 
 """T07 - Normalizacion y estandarizacion de datos."""
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
 def escalar_datos(df, columna="valor", parametros=None):

@@ -46,7 +46,7 @@ def entorno_oro(tmp_path, monkeypatch):
 def test_generar_oro_conserva_valores(
     entorno_oro, monkeypatch
 ):
-    raiz, entrada, datos = entorno_oro
+    raiz, _entrada, datos = entorno_oro
 
     # Aislar el ejecutor; preparar_oro tiene pruebas propias.
     monkeypatch.setattr(
@@ -106,7 +106,7 @@ def test_generar_oro_rechaza_trazabilidad_nula(
 def test_generar_oro_rechaza_cambio_de_valor(
     entorno_oro, monkeypatch
 ):
-    _, entrada, datos = entorno_oro
+    _, _entrada, _datos = entorno_oro
 
     def alterar_oro(plata):
         resultado = plata.copy()

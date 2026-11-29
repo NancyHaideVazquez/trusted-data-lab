@@ -1,12 +1,14 @@
 
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
 import pytest
-import src.modelos_pronostico as mod
 
+import src.modelos_pronostico as mod
 from src.modelos_pronostico import (
-    preparar_serie,
     calcular_metricas,
+    preparar_serie,
 )
 
 
@@ -156,7 +158,9 @@ def test_arima_selecciona_menor_aic(monkeypatch):
 def test_arima_registra_error_y_continua(monkeypatch):
     class ResultadoSimulado:
         aic = 100.0
-        mle_retvals = {"converged": True}
+        mle_retvals: ClassVar[dict[str, bool]] = {
+            "converged": True
+        }
 
     class ModeloSimulado:
         def __init__(self, entrenamiento, order, **kwargs):
@@ -182,7 +186,9 @@ def test_arima_registra_error_y_continua(monkeypatch):
 def test_arima_rechaza_modelos_sin_convergencia(monkeypatch):
     class ResultadoSimulado:
         aic = 80.0
-        mle_retvals = {"converged": False}
+        mle_retvals: ClassVar[dict[str, bool]] = {
+            "converged": False
+        }
 
     class ModeloSimulado:
         def __init__(self, entrenamiento, order, **kwargs):
@@ -202,6 +208,7 @@ def test_arima_rechaza_modelos_sin_convergencia(monkeypatch):
             candidatos=[(1, 0, 0)],
         )
 
+
 class ModeloSuavizadoFalso:
     def __init__(self, pronostico, params=None):
         self._pronostico = pronostico
@@ -218,22 +225,30 @@ class ModeloARIMAFalso:
     def __init__(self, pronostico):
         self._pronostico = pronostico
         self.aic = 123.45
-        self.params = pd.Series(
-            {"const": 1.0, "ar.L1": 0.25}
-        )
+        self.params = pd.Series({
+            "const": 1.0,
+            "ar.L1": 0.25,
+        })
 
     def forecast(self, steps):
         return pd.Series(self._pronostico[:steps])
 
 
-def test_evaluar_serie_genera_archivos_y_elige_ganador(tmp_path, monkeypatch):
+def test_evaluar_serie_genera_archivos_y_elige_ganador(
+    tmp_path,
+    monkeypatch,
+):
     monkeypatch.setattr(mod, "SALIDA", tmp_path)
     monkeypatch.setattr(mod, "MESES_PRUEBA", 4)
     monkeypatch.setattr(mod, "PERIODO_ESTACIONAL", 2)
 
     serie = pd.Series(
         [10, 11, 12, 13, 1, 2, 3, 4],
-        index=pd.date_range("2020-01-01", periods=8, freq="MS"),
+        index=pd.date_range(
+            "2020-01-01",
+            periods=8,
+            freq="MS",
+        ),
         name="Serie de prueba",
     )
 
@@ -249,7 +264,7 @@ def test_evaluar_serie_genera_archivos_y_elige_ganador(tmp_path, monkeypatch):
         lambda entrenamiento, initialization_method="estimated":
             ModeloSuavizadoFalso(
                 [1, 2, 3, 4],
-                {"alpha": 0.1}
+                {"alpha": 0.1},
             ),
     )
 
@@ -259,7 +274,7 @@ def test_evaluar_serie_genera_archivos_y_elige_ganador(tmp_path, monkeypatch):
         lambda entrenamiento, exponential=False, initialization_method="estimated":
             ModeloSuavizadoFalso(
                 [2, 3, 4, 5],
-                {"beta": 0.2}
+                {"beta": 0.2},
             ),
     )
 
@@ -269,7 +284,7 @@ def test_evaluar_serie_genera_archivos_y_elige_ganador(tmp_path, monkeypatch):
         lambda entrenamiento, trend, seasonal, seasonal_periods, initialization_method:
             ModeloSuavizadoFalso(
                 [1, 1, 1, 1],
-                {"gamma": 0.3}
+                {"gamma": 0.3},
             ),
     )
 
@@ -305,15 +320,28 @@ def test_evaluar_serie_genera_archivos_y_elige_ganador(tmp_path, monkeypatch):
     assert len(tabla) == 4
     assert tabla.iloc[0]["modelo"] == "Simple"
 
-    assert (tmp_path / "serie_demo_candidatos_arima.csv").is_file()
-    assert (tmp_path / "serie_demo_metricas.csv").is_file()
-    assert (tmp_path / "serie_demo_predicciones_prueba.csv").is_file()
-    assert (tmp_path / "serie_demo_parametros_modelos.txt").is_file()
-    assert (tmp_path / "serie_demo_comparacion_modelos.png").is_file()
+    assert (
+        tmp_path / "serie_demo_candidatos_arima.csv"
+    ).is_file()
+
+    assert (
+        tmp_path / "serie_demo_metricas.csv"
+    ).is_file()
+
+    assert (
+        tmp_path / "serie_demo_predicciones_prueba.csv"
+    ).is_file()
+
+    assert (
+        tmp_path / "serie_demo_parametros_modelos.txt"
+    ).is_file()
+
+    assert (
+        tmp_path / "serie_demo_comparacion_modelos.png"
+    ).is_file()
 
     contenido = (
         tmp_path / "serie_demo_parametros_modelos.txt"
     ).read_text(encoding="utf-8")
 
     assert "Mejor modelo: Simple" in contenido
-    assert "Orden ARIMA" not in contenido or True

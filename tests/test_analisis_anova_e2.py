@@ -98,7 +98,7 @@ def test_analisis_anova_genera_reportes(rutas_temporales):
 def test_analisis_anova_rechaza_corridas_incompletas(
     rutas_temporales,
 ):
-    reportes, figuras = rutas_temporales
+    reportes, _figuras = rutas_temporales
 
     datos = crear_datos_validos().iloc[:10]
 
@@ -117,7 +117,7 @@ def test_analisis_anova_rechaza_corridas_incompletas(
 def test_analisis_anova_rechaza_diseno_incorrecto(
     rutas_temporales,
 ):
-    reportes, figuras = rutas_temporales
+    reportes, _figuras = rutas_temporales
 
     datos = crear_datos_validos()
 

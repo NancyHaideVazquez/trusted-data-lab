@@ -2,8 +2,9 @@
 import pandas as pd
 import pytest
 
-from src.experimento_anova_3_2_e2 import procesar_particion
 import src.experimento_anova_3_2_e2 as mod
+from src.experimento_anova_3_2_e2 import procesar_particion
+
 
 @pytest.fixture
 def datos_prueba():

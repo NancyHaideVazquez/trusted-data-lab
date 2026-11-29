@@ -1,4 +1,6 @@
 
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
 
@@ -81,7 +83,7 @@ def test_evaluar_modelo_calcula_diagnosticos(
             + np.cos(np.arange(60) * 0.8),
             index=fechas,
         )
-        mle_retvals = {"converged": True}
+        mle_retvals: ClassVar[dict[str, bool]] = {"converged": True}
         aic = 120.5
 
     class ModeloSimulado:

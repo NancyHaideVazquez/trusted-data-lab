@@ -1,8 +1,6 @@
 
 import pandas as pd
-import pytest
 
-from src import reduccion
 import src.ejecutar_reduccion as mod
 
 

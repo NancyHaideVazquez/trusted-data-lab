@@ -1,7 +1,7 @@
 
 import geopandas as gpd
 import pytest
-from shapely.geometry import MultiPolygon, Point, Polygon
+from shapely.geometry import Point, Polygon
 
 import src.mapa_colima as mod
 
