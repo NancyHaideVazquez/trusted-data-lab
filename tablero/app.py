@@ -370,6 +370,7 @@ with tab_mapa:
     st.plotly_chart(
         figura,
         width="stretch",
+        key="mapa_territorial",
     )
 
     st.caption(
@@ -474,6 +475,7 @@ with tab_mapa:
     st.plotly_chart(
         figura_superficies,
         width="stretch",
+        key="comparacion_superficies",
     )
 
     st.caption(
@@ -1306,6 +1308,7 @@ with tab_calidad:
     st.plotly_chart(
         figura_calidad_espacial,
         width="stretch",
+        key="calidad_geoespacial",
     )
 
     if (
