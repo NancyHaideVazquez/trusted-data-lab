@@ -1830,6 +1830,125 @@ with tab_calidad:
 
 with tab_linaje:
 
+    st.subheader("Arquitectura y flujo de los datos")
+
+    st.markdown(
+        "El observatorio conserva la procedencia de los datos "
+        "desde sus fuentes originales hasta los productos "
+        "estadísticos y geoespaciales."
+    )
+
+    figura_linaje = go.Figure(
+        go.Sankey(
+            arrangement="fixed",
+            node={
+                "pad": 25,
+                "thickness": 24,
+                "line": {
+                    "color": "#64748b",
+                    "width": 0.5,
+                },
+                "label": [
+                    "INEGI / Banxico",
+                    "Marco Geoestadístico 2026",
+                    "Censo INEGI 2020",
+                    "Bronce: JSON",
+                    "Geometrías originales",
+                    "Bronce: ZIP censal",
+                    "Plata: integración mensual",
+                    "Plata: geometrías validadas",
+                    "Matriz municipal y PCA",
+                    "Oro: indicadores económicos",
+                    "Producto: unión espacial",
+                    "Oro: resultados PCA",
+                    "Observatorio Streamlit",
+                ],
+                "color": [
+                    "#2563eb",
+                    "#2563eb",
+                    "#2563eb",
+                    "#b87333",
+                    "#b87333",
+                    "#b87333",
+                    "#94a3b8",
+                    "#94a3b8",
+                    "#94a3b8",
+                    "#eab308",
+                    "#eab308",
+                    "#eab308",
+                    "#16a34a",
+                ],
+                "x": [
+                    0.02, 0.02, 0.02,
+                    0.24, 0.24, 0.24,
+                    0.48, 0.48, 0.48,
+                    0.72, 0.72, 0.72,
+                    0.98,
+                ],
+                "y": [
+                    0.15, 0.50, 0.85,
+                    0.15, 0.50, 0.85,
+                    0.15, 0.50, 0.85,
+                    0.15, 0.50, 0.85,
+                    0.50,
+                ],
+                "hovertemplate": "%{label}<extra></extra>",
+            },
+            link={
+                "source": [
+                    0, 1, 2,
+                    3, 4, 5,
+                    6, 7, 8,
+                    9, 10, 11,
+                ],
+                "target": [
+                    3, 4, 5,
+                    6, 7, 8,
+                    9, 10, 11,
+                    12, 12, 12,
+                ],
+                "value": [1] * 12,
+                "color": ["rgba(148,163,184,0.25)"] * 12,
+                "hovertemplate": (
+                    "%{source.label} a %{target.label}"
+                    "<extra></extra>"
+                ),
+            },
+        )
+    )
+
+    figura_linaje.update_layout(
+        height=500,
+        font={"size": 13},
+        margin={
+            "l": 20,
+            "r": 20,
+            "t": 30,
+            "b": 30,
+        },
+    )
+
+    st.plotly_chart(
+        figura_linaje,
+        width="stretch",
+        key="diagrama_trazabilidad",
+    )
+
+    st.caption(
+        "Diagrama conceptual de dependencias entre productos. "
+        "El grosor de las conexiones no representa cantidades "
+        "de registros ni volúmenes de datos."
+    )
+
+    st.info(
+        "El procesamiento censal genera directamente la matriz "
+        "municipal y los resultados PCA. No requiere una capa "
+        "Plata censal persistida independiente."
+    )
+
+    st.divider()
+
+
     st.subheader("Procedencia geoespacial")
 
     st.dataframe(
@@ -1874,6 +1993,59 @@ with tab_linaje:
     else:
 
         st.warning("Capa Oro E2 no disponible.")
+
+    st.divider()
+
+    st.subheader("Linaje de vivienda y análisis multivariado")
+
+    ruta_linaje_pca = RAIZ / "data/reportes/e3_matriz.csv"
+
+    if ruta_linaje_pca.is_file():
+
+        linaje_pca = pd.read_csv(
+            ruta_linaje_pca,
+            dtype={"cvegeo": str},
+        )
+
+        columnas_linaje = [
+            "cvegeo",
+            "municipio",
+            "anio",
+            "fuente",
+            "archivo_origen",
+            "sha256_origen",
+        ]
+
+        if set(columnas_linaje).issubset(linaje_pca.columns):
+
+            st.dataframe(
+                linaje_pca[columnas_linaje],
+                width="stretch",
+                hide_index=True,
+            )
+
+            st.download_button(
+                "Descargar trazabilidad del PCA",
+                data=linaje_pca[columnas_linaje]
+                .to_csv(index=False)
+                .encode("utf-8-sig"),
+                file_name="linaje_pca_e3.csv",
+                mime="text/csv",
+                key="descargar_linaje_pca",
+            )
+
+        else:
+            st.warning("El reporte no contiene el linaje completo.")
+
+        st.caption(
+            "Fuente: INEGI, Censo de Población y Vivienda 2020, "
+            "ITER Colima. La huella SHA-256 permite comprobar "
+            "la integridad del archivo original utilizado."
+        )
+
+    else:
+        st.warning("La matriz de vivienda no está disponible.")
+
 
 # ANÁLISIS MULTIVARIADO E3
 
