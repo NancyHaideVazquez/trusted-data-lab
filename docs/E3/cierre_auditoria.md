@@ -120,7 +120,7 @@ de dependencias desde cero. Estas comprobaciones no se han realizado.
 
 ### AC-06 - Cobertura automatizada
 
-**Estado: implementado y verificado localmente; pendiente de CI.**
+**Estado: implementado y aprobado localmente y en CI.**
 
 - Se midio la cobertura conjunta de `pipeline` y `src`.
 - Resultado local: 65.08 %.
@@ -130,12 +130,11 @@ de dependencias desde cero. Estas comprobaciones no se han realizado.
   y `--cov-fail-under=60`.
 - Se verificaron la sintaxis YAML y las dependencias.
 
-**Pendiente:** ejecutar el workflow en GitHub Actions
-y comprobar que la puerta de cobertura funcione en CI.
+**Evidencia CI:** ejecución #66 de Calidad E1 exitosa en el commit `7d6d1dd`, con pytest y el umbral de cobertura del 60 % aprobados.
 
 ### AC-07 - Ruff y scripts duplicados
 
-**Estado: parcialmente resuelto; pendiente E3 y CI.**
+**Estado: aprobado en CI con exclusion temporal de `e3/`; parcialmente resuelto.**
 
 - Ruff detecto inicialmente 20 errores.
 - Se elimino la copia duplicada de `probar_inegi_mensual.py`
@@ -149,11 +148,11 @@ y comprobar que la puerta de cobertura funcione en CI.
 - No se modificaron los archivos de E3.
 
 **Pendiente:** revisar con el equipo las cinco observaciones
-de E3, eliminar la exclusion temporal y verificar CI.
+de E3 y eliminar la exclusion temporal. Ruff aprobo el workflow de Calidad E1 #66 con dicha exclusion.
 
 ### AC-08 - Seguridad de dependencias y secretos
 
-**Estado: implementado y verificado localmente; pendiente de CI.**
+**Estado: implementado y aprobado localmente y en CI.**
 
 - `pip-audit` no encontro vulnerabilidades conocidas en las
   dependencias resueltas desde `requirements.txt`.
@@ -171,8 +170,7 @@ de E3, eliminar la exclusion temporal y verificar CI.
 de vulnerabilidades. Los hallazgos locales no fueron clasificados
 individualmente como falsos positivos.
 
-**Pendiente:** comprobar la ejecucion real de ambos controles
-en GitHub Actions y sus requisitos de permisos o licencia.
+**Evidencia CI:** Gitleaks y pip-audit se ejecutaron correctamente en Calidad E1 #66 (commit `7d6d1dd`). La ejecucion termino sin advertencias visibles.
 
 ### AC-09 - Integridad y trazabilidad de Bronce
 
@@ -209,17 +207,47 @@ se interpretaron correctamente como multiples archivos de origen.
 **Pendiente:** automatizar la verificacion de rutas y hashes,
 y comprobar la reproducibilidad integral del pipeline en CI.
 
+### AC-10 - Actualizacion documental y cierre de evidencias
+
+**Estado: documentacion actualizada y controles de calidad
+verificados localmente y en GitHub Actions.**
+
+Se actualizaron las cifras, evidencias y estados de los
+hallazgos AC-01 a AC-10, diferenciando las comprobaciones
+realizadas de las actividades pendientes.
+
+**Evidencias confirmadas:**
+
+- 212 pruebas automatizadas aprobadas localmente.
+- Cobertura global local de 65.03 %, superior al minimo de 60 %.
+- Workflow Calidad E1 #66 aprobado en GitHub Actions,
+  correspondiente al commit `7d6d1dd`.
+- Gitleaks, pip-audit, Ruff, pytest y Pandera/Cuarentena
+  ejecutados satisfactoriamente en CI.
+- Sin advertencias visibles de Node.js 20 en la ejecucion #66.
+- Inventario de Bronce con 143 archivos y hashes SHA-256.
+- Los 30 hashes historicos coinciden con su referencia.
+- Las 14 referencias unicas de Bronce utilizadas por Plata
+  y Oro existen y tienen formato valido.
+- Los archivos publicados contienen 564 registros en
+  Plata y 564 en Oro.
+
+**Pendientes externos:** verificar la captura diaria y la
+publicacion automatizada, comprobar la reproducibilidad
+integral del pipeline, automatizar la validacion de integridad
+y resolver con el equipo los cinco hallazgos de Ruff en `e3/`.
+
 ## 3. Hallazgos pendientes
 
 | ID | Situación pendiente |
 |---|---|
 | AC-04 | Horario diario configurado; pendiente medir cumplimiento real en GitHub Actions. |
-| AC-05 | Resuelto y verificado localmente; pendiente de CI e instalacion limpia de dependencias. |
-| AC-06 | Umbral del 60 % verificado localmente; pendiente CI. |
-| AC-07 | Ruff aprobado fuera de E3; cinco errores pendientes y exclusion temporal en CI. |
-| AC-08 | Controles de seguridad implementados y verificados localmente; pendiente CI. |
+| AC-05 | Pruebas aprobadas en CI; pendiente reproduccion integral desde una copia limpia. |
+| AC-06 | Pruebas y umbral de cobertura del 60 % aprobados en CI #66. |
+| AC-07 | Ruff aprobado en CI #66 excluyendo `e3/`; cinco hallazgos pendientes del equipo. |
+| AC-08 | Gitleaks y pip-audit aprobados en CI #66. |
 | AC-09 | Inventario SHA-256 y rutas Bronce-Plata-Oro verificados localmente; pendiente automatizacion y CI. |
-| AC-10 | Cifras actualizadas; pruebas, cobertura, Ruff y formato verificados localmente; pendiente CI. |
+| AC-10 | Cifras actualizadas y controles de calidad validados en CI #66; pendientes externos documentados. |
 
 Estos hallazgos no se consideran cerrados sin comprobaciones adicionales.
 
@@ -264,10 +292,17 @@ de `e3/` y comprobaciones de integridad y trazabilidad de Bronce.
 Se confirmó la existencia de las 14 referencias únicas
 utilizadas por Plata y Oro.
 
-El cierre general permanece pendiente de validar la ejecución
-real de GitHub Actions, comprobar la automatización y atender
-los cinco hallazgos de Ruff en `e3/` con el equipo responsable.
-Las verificaciones locales no sustituyen estas comprobaciones.
+El workflow de Calidad E1 se verificó satisfactoriamente en
+GitHub Actions, ejecución #66, commit `7d6d1dd`, con Gitleaks,
+pip-audit, Ruff, pruebas y puerta de calidad aprobados, sin
+advertencias visibles de Node.js 20.
+
+El cierre general conserva pendientes: verificar la ejecución
+real de la captura y publicación automatizadas, medir el
+cumplimiento del horario diario, comprobar la reproducibilidad
+integral, automatizar las verificaciones de integridad y
+trazabilidad, y resolver con el equipo los cinco hallazgos
+de Ruff en `e3/`.
 
 No se incluyeron en las correcciones los archivos de perfilado
 ni los reportes locales de seguridad ajenos a esta intervención.
