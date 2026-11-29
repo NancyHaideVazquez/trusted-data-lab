@@ -1349,6 +1349,363 @@ with tab_calidad:
     )
 
 
+    st.divider()
+
+    st.subheader("Calidad de datos económicos — ISO 25012")
+
+    ruta_metricas = RAIZ / "data/reportes/metricas_iso25012_e2.csv"
+
+    if ruta_metricas.is_file():
+
+        metricas_iso = pd.read_csv(ruta_metricas)
+
+        figura_iso25012 = px.bar(
+            metricas_iso,
+            x="resultado_porcentaje",
+            y="caracteristica",
+            orientation="h",
+            text="resultado_porcentaje",
+            hover_data=[
+                "numerador",
+                "denominador",
+                "formula",
+                "limitacion",
+            ],
+            color_discrete_sequence=["#16a34a"],
+            labels={
+                "resultado_porcentaje": "Cumplimiento (%)",
+                "caracteristica": "Característica evaluada",
+            },
+            height=420,
+        )
+
+        figura_iso25012.update_traces(
+            texttemplate="%{x:.2f} %",
+            textposition="inside",
+        )
+
+        figura_iso25012.update_layout(
+            xaxis_range=[0, 105],
+            yaxis_autorange="reversed",
+            margin={"l": 10, "r": 20, "t": 20, "b": 20},
+        )
+
+        st.plotly_chart(
+            figura_iso25012,
+            width="stretch",
+            key="calidad_iso25012",
+        )
+
+        st.caption(
+            "Resultados documentados en E2. "
+            "Estas métricas no constituyen una certificación "
+            "integral de ISO 25012."
+        )
+
+        with st.expander("Consultar evidencia y limitaciones"):
+            st.dataframe(
+                metricas_iso,
+                width="stretch",
+                hide_index=True,
+            )
+
+    else:
+        st.warning("Reporte ISO 25012 no disponible.")
+
+    st.divider()
+
+    st.subheader("Validación del proceso de integración")
+
+    ruta_validacion = RAIZ / "data/reportes/validacion_calidad.csv"
+
+    if ruta_validacion.is_file():
+
+        validacion = pd.read_csv(ruta_validacion)
+
+        total_registros = int(
+            validacion["registros"].sum()
+        )
+
+        aprobados = int(
+            validacion["registros_aprobados"].sum()
+        )
+
+        errores = int(
+            validacion["errores_detectados"].sum()
+        )
+
+        rechazados = total_registros - aprobados
+
+        a1, a2, a3, a4 = st.columns(4)
+
+        a1.metric("Registros evaluados", total_registros)
+        a2.metric("Registros aprobados", aprobados)
+        a3.metric("Registros no aprobados", rechazados)
+        a4.metric("Errores detectados", errores)
+
+        if total_registros > 0:
+
+            resumen_validacion = pd.DataFrame({
+                "Estado": ["Aprobados", "No aprobados"],
+                "Registros": [aprobados, rechazados],
+            })
+
+            figura_validacion = px.pie(
+                resumen_validacion,
+                names="Estado",
+                values="Registros",
+                hole=0.65,
+                color="Estado",
+                color_discrete_map={
+                    "Aprobados": "#16a34a",
+                    "No aprobados": "#dc2626",
+                },
+                height=350,
+            )
+
+            figura_validacion.update_traces(
+                textinfo="label+percent",
+            )
+
+            figura_validacion.add_annotation(
+                text=f"{aprobados / total_registros:.1%}",
+                x=0.5,
+                y=0.5,
+                font={"size": 28},
+                showarrow=False,
+            )
+
+            st.plotly_chart(
+                figura_validacion,
+                width="stretch",
+                key="validacion_integracion",
+            )
+
+        st.caption(
+            "Evidencia del reporte de validación de E2. "
+            "No representa una auditoría continua."
+        )
+
+    else:
+        st.warning("Reporte de validación no disponible.")
+
+    st.divider()
+
+    st.subheader("Completitud de las fuentes originales")
+
+    ruta_diagnostico = RAIZ / "data/reportes/diagnostico_calidad.csv"
+
+    if ruta_diagnostico.is_file():
+
+        diagnostico_fuentes = pd.read_csv(ruta_diagnostico)
+
+        diagnostico_fuentes["fuente"] = (
+            diagnostico_fuentes["fuente"].str.upper()
+        )
+
+        figura_completitud = px.bar(
+            diagnostico_fuentes,
+            x="fuente",
+            y="completitud_porcentaje",
+            color="fuente",
+            text="completitud_porcentaje",
+            hover_data=[
+                "registros",
+                "faltantes",
+                "duplicados_fecha",
+                "valores_invalidos",
+            ],
+            color_discrete_map={
+                "INEGI": "#2563eb",
+                "BANXICO": "#f59e0b",
+            },
+            labels={
+                "fuente": "Fuente",
+                "completitud_porcentaje": "Completitud (%)",
+            },
+            height=380,
+        )
+
+        figura_completitud.update_traces(
+            texttemplate="%{y:.2f} %",
+            textposition="outside",
+        )
+
+        figura_completitud.update_layout(
+            yaxis_range=[0, 110],
+            showlegend=False,
+        )
+
+        st.plotly_chart(
+            figura_completitud,
+            width="stretch",
+            key="completitud_fuentes",
+        )
+
+        st.caption(
+            "Diagnóstico de los archivos originales evaluados en E2, "
+            "antes de la integración mensual."
+        )
+
+    rutas_limpieza = [
+        RAIZ / "data/reportes/resumen_limpieza_inegi.csv",
+        RAIZ / "data/reportes/resumen_limpieza_banxico.csv",
+    ]
+
+    if all(ruta.is_file() for ruta in rutas_limpieza):
+
+        limpieza = pd.concat(
+            [
+                pd.read_csv(ruta, dtype={"serie_id": str})
+                for ruta in rutas_limpieza
+            ],
+            ignore_index=True,
+        )
+
+        limpieza["fuente"] = limpieza["fuente"].str.upper()
+
+        st.subheader("Registros válidos y faltantes")
+
+        figura_limpieza = px.bar(
+            limpieza,
+            x="fuente",
+            y=[
+                "numericos_validos",
+                "faltantes_no_publicados",
+            ],
+            barmode="stack",
+            color_discrete_map={
+                "numericos_validos": "#16a34a",
+                "faltantes_no_publicados": "#f59e0b",
+            },
+            labels={
+                "fuente": "Fuente",
+                "value": "Registros",
+                "variable": "Resultado",
+            },
+            height=380,
+        )
+
+        figura_limpieza.for_each_trace(
+            lambda traza: traza.update(
+                name={
+                    "numericos_validos": "Valores numéricos válidos",
+                    "faltantes_no_publicados": "Faltantes no publicados",
+                }.get(traza.name, traza.name)
+            )
+        )
+
+        st.plotly_chart(
+            figura_limpieza,
+            width="stretch",
+            key="limpieza_fuentes",
+        )
+
+        st.info(
+            "Los registros faltantes no fueron imputados. "
+            "Los valores atípicos se identificaron mediante "
+            "IQR como alertas, no como errores automáticos."
+        )
+
+        with st.expander("Consultar resultados de limpieza"):
+            st.dataframe(
+                limpieza,
+                width="stretch",
+                hide_index=True,
+            )
+
+    st.divider()
+
+    st.subheader("Calidad de la matriz multivariada de vivienda")
+
+    ruta_matriz = RAIZ / "data/reportes/e3_matriz.csv"
+
+    if ruta_matriz.is_file():
+
+        matriz_vivienda = pd.read_csv(
+            ruta_matriz,
+            dtype={"cvegeo": str},
+        )
+
+        variables_calidad = [
+            "agua_pct",
+            "drenaje_pct",
+            "electricidad_pct",
+            "lavadora_pct",
+            "internet_pct",
+            "ocupantes_por_cuarto",
+        ]
+
+        if set(variables_calidad).issubset(matriz_vivienda.columns):
+
+            valores = matriz_vivienda[variables_calidad]
+
+            total_celdas = valores.size
+
+            faltantes_pca = int(
+                valores.isna().sum().sum()
+            )
+
+            completitud_pca = (
+                (total_celdas - faltantes_pca) / total_celdas * 100
+                if total_celdas else 0
+            )
+
+            p1, p2, p3, p4 = st.columns(4)
+
+            p1.metric("Municipios analizados", len(matriz_vivienda))
+            p2.metric("Variables del PCA", len(variables_calidad))
+            p3.metric("Valores faltantes", faltantes_pca)
+            p4.metric("Completitud PCA", f"{completitud_pca:.2f} %")
+
+            resumen_pca = pd.DataFrame({
+                "Variable": [
+                    "Agua",
+                    "Drenaje",
+                    "Electricidad",
+                    "Lavadora",
+                    "Internet",
+                    "Ocupantes por cuarto",
+                ],
+                "Presentes": valores.notna().sum().to_numpy(),
+                "Faltantes": valores.isna().sum().to_numpy(),
+            })
+
+            figura_calidad_pca = px.bar(
+                resumen_pca,
+                x="Variable",
+                y=["Presentes", "Faltantes"],
+                barmode="stack",
+                color_discrete_map={
+                    "Presentes": "#16a34a",
+                    "Faltantes": "#dc2626",
+                },
+                labels={
+                    "value": "Observaciones",
+                    "variable": "Estado",
+                },
+                height=380,
+            )
+
+            st.plotly_chart(
+                figura_calidad_pca,
+                width="stretch",
+                key="completitud_matriz_pca",
+            )
+
+            st.caption(
+                "Fuente: INEGI, Censo 2020, ITER Colima. "
+                "La completitud mide presencia de valores, "
+                "no demuestra su exactitud ni normalidad."
+            )
+
+        else:
+            st.warning("La matriz no contiene todas las variables requeridas.")
+
+    else:
+        st.warning("Matriz multivariada no disponible.")
+
+
 # TRAZABILIDAD
 
 with tab_linaje:
