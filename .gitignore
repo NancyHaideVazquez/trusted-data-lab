@@ -1,4 +1,4 @@
-# Credenciales y configuracion local
+﻿# Credenciales y configuracion local
 .env
 .env.*
 !.env.example
@@ -31,6 +31,7 @@ Thumbs.db
 
 # Datos del proyecto
 data/plata/**
+!data/plata/vivienda_municipal_censo2020.csv
 data/oro/**
 data/cuarentena/**
 !data/bronce/.gitkeep
@@ -65,3 +66,6 @@ logs/*
 
 # Producto geoespacial verificado de E2
 !data/plata/municipios_colima_2026.gpkg
+
+# Evidencia de ejecuciones del pipeline
+!logs/pipeline_ejecuciones.csv

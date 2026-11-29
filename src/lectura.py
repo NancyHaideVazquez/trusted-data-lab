@@ -80,6 +80,12 @@ def cargar_dataframe(ruta):
             objeto = json.load(archivo)
         observaciones = buscar_observaciones(objeto)
         if observaciones is None:
+            if (
+                ruta.name == "metadatos.json"
+                and isinstance(objeto, dict)
+                and {"fuente", "producto", "ruta_bronce", "sha256"}.issubset(objeto)
+            ):
+                return pd.json_normalize([objeto])
             raise ValueError("JSON sin lista reconocible de observaciones; revisar estructura")
         return pd.json_normalize(observaciones)
     raise ValueError("ExtensiÃ³n no soportada")

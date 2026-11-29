@@ -4,7 +4,7 @@ name: Captura diaria - Trusted Data Lab
 # Ejecutar automaticamente y permitir pruebas manuales
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
 
 # Permiso para guardar datos en el repositorio
@@ -56,29 +56,52 @@ jobs:
           TDL_CONTACTO: ${{ vars.TDL_CONTACTO }}
         run: python -m extractores.main
 
-      # Guardar datos y bitacora, incluso si una fuente falla
+      # Actualizar Plata y Oro solo si la captura fue exitosa
+      - name: Ejecutar pipeline
+        id: pipeline
+        if: steps.captura.outcome == 'success'
+        continue-on-error: true
+        run: python -m pipeline.ejecutar_pipeline
+
+      # Conservar Bronce incluso cuando falle la captura o el pipeline
       - name: Guardar resultados
         if: always() && steps.captura.outcome != 'skipped'
+        env:
+          PIPELINE_OK: ${{ steps.pipeline.outcome }}
         run: |
           git config user.name "tdl-bot"
           git config user.email "tdl-bot@users.noreply.github.com"
 
           git add -A data/bronce logs/capturas.csv
 
+          if [ "$PIPELINE_OK" = "success" ]; then
+            git add -A data/plata/integracion_mensual.csv
+            git add -A data/oro/indicadores_mensuales.csv
+            git add -A data/cuarentena/registros/integracion_mensual_rechazados.csv
+            git add -A data/cuarentena/reportes/reporte_cuarentena.csv
+            git add -A logs/pipeline_ejecuciones.csv
+          fi
+
           if ! git diff --cached --quiet; then
-            git commit -m "Captura automatica $(date -u +%F)"
+            git commit -m "Actualizacion automatica $(date -u +%F)"
             git push
           else
             echo "Sin archivos nuevos para guardar"
           fi
 
-      # Marcar la ejecucion como fallida si hubo errores
+      # Reflejar errores despues de conservar la evidencia disponible
       - name: Verificar resultado final
         if: always() && steps.captura.outcome != 'skipped'
         env:
-          RESULTADO: ${{ steps.captura.outcome }}
+          CAPTURA: ${{ steps.captura.outcome }}
+          PIPELINE: ${{ steps.pipeline.outcome }}
         run: |
-          if [ "$RESULTADO" != "success" ]; then
+          if [ "$CAPTURA" != "success" ]; then
             echo "La captura presento errores"
+            exit 1
+          fi
+
+          if [ "$PIPELINE" != "success" ]; then
+            echo "El pipeline no se completo correctamente"
             exit 1
           fi

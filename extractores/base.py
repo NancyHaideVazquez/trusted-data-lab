@@ -34,7 +34,7 @@ import logging
 import os
 import time
 import urllib.robotparser
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -77,7 +77,7 @@ VARIABLES_SECRETAS = ("INEGI_TOKEN", "BANXICO_TOKEN")
 
 def ahora_utc():
     """Fecha y hora actual en UTC (el mismo reloj en cualquier computadora)."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 # ---------------------------------------------------------------------------

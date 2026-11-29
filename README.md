@@ -162,7 +162,7 @@ El procesamiento posterior realiza diagnóstico, limpieza, integración, validac
 
 ### Captura de fuentes
 
-El workflow [`captura.yml`](.github/workflows/captura.yml) permite la ejecución programada y manual de los extractores, registra resultados y puede incorporar nuevas capturas al repositorio. En la configuración trabajada en E1, la programación es `*/5 * * * *` (cada cinco minutos en UTC); GitHub Actions no garantiza una ejecución exacta al minuto.
+El workflow [`captura.yml`](.github/workflows/captura.yml) ejecuta las capturas y actualiza Plata y Oro cuando el pipeline termina correctamente. En E1 se utilizo inicialmente `*/5 * * * *` (cada cinco minutos). Para E3 se ajusto a `0 12 * * *` (diariamente a las 12:00 UTC). GitHub Actions puede retrasar u omitir ejecuciones programadas, por lo que su cumplimiento debe verificarse en el historial de Actions.
 
 ### Integración continua de calidad
 

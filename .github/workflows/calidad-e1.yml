@@ -16,10 +16,17 @@ jobs:
 
     steps:
       - name: Descargar repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Revisar secretos con Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -29,11 +36,19 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Auditar vulnerabilidades de dependencias
+        run: python -m pip_audit -r requirements.txt --progress-spinner off
+
       - name: Revisar codigo con Ruff
-        run: python -m ruff check src tests tablero --output-format concise
+        run: python -m ruff check . --exclude e3 --output-format concise
 
       - name: Ejecutar pruebas automatizadas
-        run: python -m pytest tests/ -q
+        run: |
+          python -m pytest tests/ -q \
+            --cov=pipeline \
+            --cov=src \
+            --cov-report=term-missing \
+            --cov-fail-under=60
 
       - name: Verificar puerta de calidad Pandera y Cuarentena
         run: |

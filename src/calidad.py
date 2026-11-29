@@ -76,6 +76,11 @@ def crear_esquema_calidad():
     nullable=False,
     required=False
 ),
+            "mes_calendario_cerrado": pa.Column(
+                bool,
+                nullable=False,
+                required=False
+            ),
         },
         checks=pa.Check(
             lambda df: ~df.duplicated(

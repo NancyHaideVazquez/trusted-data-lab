@@ -1,4 +1,4 @@
-
+﻿
 """
 TRUSTED DATA LAB - extractores/inegi.py
 
@@ -19,7 +19,6 @@ import re
 from datetime import datetime
 
 from .base import ExtractorEtico
-
 
 URL_BASE = (
     "https://www.inegi.org.mx/app/api/indicadores/"
@@ -251,13 +250,11 @@ def capturar(
     resumen = resumir(crudo)
 
     # Verificamos que la respuesta corresponda al ID solicitado.
-    if resumen["registros"] > 0:
-
-        if str(resumen["indicador"]) != indicador_id:
-            raise RuntimeError(
-                "El indicador devuelto por INEGI "
-                "no coincide con el solicitado"
-            )
+    if resumen["registros"] > 0 and str(resumen["indicador"]) != indicador_id:
+        raise RuntimeError(
+            "El indicador devuelto por INEGI "
+            "no coincide con el solicitado"
+        )
 
     if resumen["registros"] == 0 and modo != "oportuno":
 

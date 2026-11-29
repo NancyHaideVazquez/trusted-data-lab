@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -110,3 +110,59 @@ def test_pestana_pca():
     nombres = [pestana.label for pestana in app.tabs]
 
     assert "Análisis multivariado (PCA)" in nombres
+
+def test_tablero_advierte_mes_provisional(monkeypatch):
+    """Un mes calendario abierto debe mostrar una advertencia."""
+    import pandas as pd
+    import streamlit as st
+
+    lectura_original = pd.read_csv
+
+    def leer_csv_simulado(ruta, *args, **kwargs):
+        datos = lectura_original(ruta, *args, **kwargs)
+
+        if Path(ruta).name == "indicadores_mensuales.csv":
+            datos["mes_calendario_cerrado"] = True
+            datos.loc[
+                (datos["fuente"] == "banxico")
+                & (datos["periodo"].astype(str) == "2026-11"),
+                "mes_calendario_cerrado",
+            ] = False
+
+        return datos
+
+    st.cache_data.clear()
+
+    try:
+        with monkeypatch.context() as parche:
+            parche.setattr(pd, "read_csv", leer_csv_simulado)
+
+            app = cargar_tablero()
+
+            oro = lectura_original(
+                Path(__file__).resolve().parents[1]
+                / "data/oro/indicadores_mensuales.csv"
+            )
+
+            indicadores_banxico = oro.loc[
+                (oro["fuente"] == "banxico")
+                & (oro["periodo"].astype(str) == "2026-11"),
+                "indicador",
+            ].unique()
+
+            assert len(indicadores_banxico) == 1
+
+            next(s for s in app.get("selectbox") if s.label == "Indicador económico").select(
+                indicadores_banxico[0]
+            ).run()
+
+        assert len(app.exception) == 0
+
+        avisos = [elemento.value for elemento in app.warning]
+
+        assert any(
+            "promedios son provisionales" in aviso
+            for aviso in avisos
+        )
+    finally:
+        st.cache_data.clear()
