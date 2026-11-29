@@ -11,6 +11,7 @@ fecha,inicio,fin,interrupcion_min,fase,actividad
 2026-11-07,19:30,19:45,0,configuracion,Modificacion de .gitignore para conservar evidencia en Bronce y logs/capturas.csv
 2026-11-07,22:00,23:00,15,revision,Revision y explicacion de base.py y main.py 
 2026-11-08,13:00,15:00,30,documentacion,Elaboracion de estructura base de docs/E0/propuesta.md
+
 2026-11-11,20:10,21:10,0,Construcción,Creación de carpetas E1 e implementación de src/lectura.py
 2026-11-11,21:30,00:30,40,Construcción,Implementación de src/limpieza.py y tests/test_limpieza.py
 2026-11-12,09:20,09:40,0,Pruebas,Integración de limpieza con datos reales INEGI y Banxico
@@ -47,3 +48,23 @@ fecha,inicio,fin,interrupcion_min,fase,actividad
 2026-11-23,,,,codigo,E2 - Ajustes de compatibilidad - 20 min efectivos estimados
 2026-11-23,,,,documentacion,E2 - Documentacion tecnica del tablero - 20 min efectivos estimados
 2026-11-23,,,20,descanso,E2 - Descansos adicionales del tablero
+
+2026-11-28,17:30,17:46,0,E3 - Construcción,Implementación de e3/optimizar.py y e3/graficas.py para comparar el procesamiento CSV y generar gráficas de rendimiento
+2026-11-28,17:46,17:50,0,E3 - Revisión,Análisis de resultados e identificación de oportunidades de optimización del pipeline
+2026-11-28,17:50,18:30,0,E3 - Construcción,Optimización de src/transformaciones.py e implementación de e3/medir_pipeline.py; medición de tiempo memoria errores e integridad antes y después; ejecución de pruebas y documentación
+2026-11-28,18:35,18:38,0,E3 - Revisión,Validación de registros columnas valores nulos duplicados y datos personales del dataset
+2026-11-28,18:38,18:40,0,E3 - Construcción,Preparación y verificación de integridad del dataset para publicación
+2026-11-28,18:40,18:50,0,E3 - Construcción,Elaboración del datasheet docs/E3/datasheet.md con descripción metodología calidad y licencia
+2026-11-28,18:50,18:55,0,E3 - Documentación,Creación de data/publicacion/README.md y revisión final de archivos para publicación
+2026-11-28,19:00,19:13,0,E3 - Construcción,Modificación de tablero/app.py para integrar la pestaña de análisis multivariado PCA
+2026-11-28,19:13,19:19,0,E3 - Pruebas,Implementación y ejecución de pruebas automatizadas en test_tablero.py
+2026-11-28,19:19,19:29,0,E3 - Pruebas,Ampliación de pruebas y medición de cobertura del 40 al 42 por ciento
+2026-11-28,19:29,19:41,0,E3 - Pruebas,Implementación de pruebas adicionales y aumento de cobertura del 42 al 46 por ciento
+2026-11-28,19:41,19:47,0,E3 - Pruebas,Validación de módulos estadísticos y aumento de cobertura del 46 al 47 por ciento
+2026-11-28,19:47,19:52,0,E3 - Pruebas,Ampliación de pruebas de análisis estadístico y aumento de cobertura del 47 al 51 por ciento
+2026-11-28,19:52,20:05,0,E3 - Pruebas,Implementación de pruebas de pronóstico y aumento de cobertura del 51 al 54 por ciento
+2026-11-28,20:05,20:12,0,E3 - Pruebas,Pruebas del módulo de pronósticos finales y aumento de cobertura del 54 al 57 por ciento
+2026-11-28,20:12,20:17,0,E3 - Pruebas,Pruebas de integración y generación de Oro E2 con aumento de cobertura del 57 al 59 por ciento
+2026-11-28,20:17,20:26,0,E3 - Pruebas,Pruebas de reducción mapas y modelos SARIMA hasta alcanzar el 65 por ciento de cobertura con 207 pruebas aprobadas
+2026-11-28,20:26,20:32,0,E3 - Seguridad,Auditoría de secretos con Gitleaks y documentación de resultados sin hallazgos
+2026-11-28,20:35,21:03,0,E3 - Validación,Reproducción en entorno limpio con Python 3.12 y verificación de 207 pruebas integración Oro y unión espacial
