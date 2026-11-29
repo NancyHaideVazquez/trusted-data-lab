@@ -87,6 +87,14 @@ except (OSError, ValueError) as error:
     st.stop()
 
 
+# Superficies municipales en kilometros cuadrados
+
+municipios["superficie_km2"] = (
+    municipios.to_crs(epsg=6933).geometry.area
+    / 1_000_000
+)
+
+
 # Indicadores generales
 
 col1, col2, col3, col4 = st.columns(4)
@@ -136,6 +144,11 @@ else:
     puntos = union[
         union["nomgeo"] == municipio
     ].copy()
+
+
+puntos["superficie_km2"] = puntos["cvegeo"].map(
+    municipios.set_index("cvegeo")["superficie_km2"]
+).round(2)
 
 
 # Secciones del tablero
@@ -242,6 +255,18 @@ with tab_mapa:
 
     st.subheader("Municipios seleccionados")
 
+    st.metric(
+        "Superficie territorial seleccionada",
+        f"{mapa_datos['superficie_km2'].sum():,.2f} km²",
+    )
+
+    st.caption(
+        "Superficie cartográfica aproximada calculada "
+        "a partir de las geometrías del Marco Geoestadístico "
+        "del INEGI mediante una proyección de área equivalente. "
+        "No representa una medición legal o catastral."
+    )
+
     st.dataframe(
         puntos[
             [
@@ -249,6 +274,7 @@ with tab_mapa:
                 "nomgeo",
                 "longitud",
                 "latitud",
+                "superficie_km2",
                 "asignacion_correcta",
             ]
         ],
