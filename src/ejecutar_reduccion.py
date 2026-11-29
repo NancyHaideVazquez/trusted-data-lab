@@ -3,7 +3,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from reduccion import reducir_datos
+try:
+    from src.reduccion import reducir_datos
+except ModuleNotFoundError:
+    from reduccion import reducir_datos
 
 
 def main():
