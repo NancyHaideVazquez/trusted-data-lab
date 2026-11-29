@@ -1,6 +1,7 @@
 from pathlib import Path
-import pandas as pd
+
 import matplotlib.pyplot as plt
+import pandas as pd
 
 BASE = Path(__file__).resolve().parent.parent
 CSV = BASE / "data" / "reportes" / "e3_memoria_pipeline.csv"
