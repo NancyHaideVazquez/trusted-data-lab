@@ -1,7 +1,8 @@
 """Genera evidencia visual de N01 desde mediciones reales (sin repetir corridas)."""
 from pathlib import Path
-import pandas as pd
+
 import matplotlib.pyplot as plt
+import pandas as pd
 
 csv = Path('data/reportes/e3_comparacion.csv')
 doc = Path('docs/E3/optimizacion.md')

@@ -1,0 +1,9 @@
+integrante,etapa,defectos_registrados,corregidos_registrados,sin_eliminacion_registrada,eliminados_en_revision,eliminados_en_pruebas,proporcion_revision_pct,correcciones_con_tiempo,minutos_correccion_conocidos,media_correccion_min
+david,E0,5,5,0,2,3,40.0,5,90.0,18.0
+david,E1,0,0,0,0,0,,0,,
+david,E2,6,6,0,2,3,33.33333333333333,2,50.0,25.0
+david,E3,4,4,0,2,2,50.0,0,,
+nancy,E0,11,11,0,1,4,9.090909090909092,11,310.0,28.181818181818183
+nancy,E1,10,9,1,0,8,0.0,9,103.0,11.444444444444445
+nancy,E2,2,2,0,0,2,0.0,2,40.0,20.0
+nancy,E3,2,2,0,0,2,0.0,0,,

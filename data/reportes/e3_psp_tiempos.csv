@@ -1,0 +1,9 @@
+integrante,etapa,registros,minutos_horario,minutos_estimados,minutos_descanso,minutos_apoyo_excluidos,registros_sin_duracion,superposicion_bruta_min,minutos_efectivos_declarados,limite_inferior_efectivo_min,comparacion_plan_real
+david,E0,7,750.0,0.0,0.0,0.0,0,0.0,750.0,750.0,no_disponible
+david,E1,6,270.0,0.0,0.0,0.0,0,0.0,270.0,270.0,no_disponible
+david,E2,23,270.0,387.0,105.0,0.0,0,0.0,657.0,657.0,no_disponible
+david,E3,8,0.0,218.0,27.0,0.0,0,0.0,218.0,218.0,no_disponible
+nancy,E0,12,782.0,0.0,155.0,0.0,0,250.0,782.0,532.0,no_disponible
+nancy,E1,15,720.0,0.0,50.0,0.0,0,0.0,720.0,720.0,no_disponible
+nancy,E2,21,5.0,380.0,60.0,75.0,0,0.0,385.0,385.0,no_disponible
+nancy,E3,18,195.0,0.0,0.0,0.0,0,0.0,195.0,195.0,no_disponible
