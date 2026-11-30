@@ -22,4 +22,5 @@ nancy,E1,integracion,pruebas,2
 nancy,E1,pruebas,pruebas,2
 nancy,E2,codigo,pruebas,1
 nancy,E2,configuracion,pruebas,1
-nancy,E3,codigo,pruebas,2
+nancy,E3,codigo,codigo,2
+nancy,E3,codigo,pruebas,10

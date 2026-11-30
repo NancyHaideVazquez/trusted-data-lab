@@ -162,7 +162,7 @@ La clasificación por etapa utiliza identificadores explícitos
 en las actividades y, cuando no existen, las fechas históricas
 de trabajo del proyecto.
 
-Los resultados corresponden a un corte parcial de E3.
+Los resultados corresponden al corte documental del 30 de noviembre de 2026.
 
 ### 7.2 Evolución de tiempos
 
@@ -171,7 +171,7 @@ Los resultados corresponden a un corte parcial de E3.
 | E0 | 750 | 782 |
 | E1 | 270 | 720 |
 | E2 | 657 | 385 |
-| E3 | 218 | 195 |
+| E3 | 333 | 694 |
 
 ![Evolución del esfuerzo PSP](figuras/psp_tiempos.png)
 
@@ -193,11 +193,11 @@ dentro de los intervalos superpuestos.
 | David | E0 | 750 | 0 |
 | David | E1 | 270 | 0 |
 | David | E2 | 270 | 387 |
-| David | E3 | 0 | 218 |
+| David | E3 | 0 | 333 |
 | Nancy | E0 | 782 | 0 |
 | Nancy | E1 | 720 | 0 |
 | Nancy | E2 | 5 | 380 |
-| Nancy | E3 | 195 | 0 |
+| Nancy | E3 | 694 | 0 |
 
 No se dispone de una serie histórica suficiente de
 estimaciones realizadas antes de comenzar cada actividad
@@ -225,7 +225,7 @@ Como acción de mejora se propone registrar:
 | E0 | 0 | 155 |
 | E1 | 0 | 50 |
 | E2 | 105 | 60 |
-| E3 | 27 | 0 |
+| E3 | 57 | 15 |
 
 Se excluyeron del esfuerzo personal de Nancy 75 minutos
 de actividades E2 identificadas como realizadas por David
@@ -244,13 +244,13 @@ que no hayan existido interrupciones.
 | E0 | 5 | 11 | 16 | 16 |
 | E1 | 0 | 10 | 10 | 9 |
 | E2 | 6 | 2 | 8 | 8 |
-| E3 | 4 | 2 | 6 | 6 |
-| Total | 15 | 25 | 40 | 39 |
+| E3 | 4 | 12 | 16 | 16 |
+| Total | 15 | 35 | 50 | 49 |
 
 ![Evolución de defectos](figuras/psp_defectos.png)
 
-De los 40 registros acumulados, 39 contienen una fase
-de eliminación registrada, equivalente al 97.5 %.
+De los 50 registros acumulados, 49 contienen una fase
+de eliminación registrada, equivalente al 98 %.
 
 La ausencia de defectos registrados por David en E1
 no demuestra que no hayan existido problemas.
@@ -273,8 +273,8 @@ integración, investigación, análisis, revisión y pruebas.
 | Fase de eliminación | David | Nancy |
 |---|---:|---:|
 | Revisión | 6 | 1 |
-| Pruebas | 8 | 16 |
-| Otras fases con eliminación registrada | 1 | 7 |
+| Pruebas | 8 | 24 |
+| Otras fases con eliminación registrada | 1 | 9 |
 | Sin eliminación registrada | 0 | 1 |
 
 El detalle por integrante, etapa y combinación de fases
@@ -332,8 +332,8 @@ dedicados al defecto sin eliminación registrada.
 
 No se imputaron tiempos desconocidos de corrección.
 
-De los 39 defectos con eliminación registrada, 29 poseen
-una duración conocida. Los diez restantes no se utilizan
+De los 49 defectos con eliminación registrada, 29 poseen
+una duración conocida. Los veinte restantes no se utilizan
 para calcular promedios de corrección.
 
 ### 7.9 Interpretación de la evolución
@@ -353,8 +353,11 @@ estadísticos y las evaluaciones ISO/IEC 25010 y 25012.
 E3 incorporó optimización, publicación documentada,
 PCA, MANOVA y mejoras del observatorio.
 
-La disminución del número de defectos registrados por etapa
-no demuestra por sí sola una mejora de la calidad.
+La variación del número de defectos registrados por etapa
+no demuestra por sí sola una mejora o deterioro de la calidad.
+
+En E3 se registraron 16 defectos, en un contexto de ampliación
+de pruebas, auditoría cruzada e integración de correcciones.
 
 Las etapas tienen diferentes alcances, esfuerzos y niveles
 de completitud del registro PSP.
