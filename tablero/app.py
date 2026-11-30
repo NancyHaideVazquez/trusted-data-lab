@@ -1,4 +1,4 @@
-
+import json
 from datetime import timedelta
 from pathlib import Path
 
@@ -7,6 +7,8 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+
+from tablero.sello_tdl import medir_disponibilidad
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -178,15 +180,200 @@ puntos["superficie_km2"] = puntos["cvegeo"].map(
 
 # Secciones del tablero
 
-tab_mapa, tab_economia, tab_calidad, tab_linaje, tab_pca = st.tabs(
+tab_mapa, tab_economia, tab_calidad, tab_linaje, tab_pca, tab_sello = st.tabs(
     [
         "Mapa territorial",
         "Indicadores económicos",
         "Calidad de datos",
         "Trazabilidad",
         "Análisis multivariado (PCA)",
+        "Sello TDL",
     ]
 )
+
+
+
+
+
+
+# SELLO TDL - EVALUACION DE CRITERIOS
+
+with tab_sello:
+
+    capturas_14 = medir_disponibilidad(
+        RAIZ / "logs/capturas.csv",
+        "exito",
+    )
+    pipeline_14 = medir_disponibilidad(
+        RAIZ / "logs/pipeline_ejecuciones.csv",
+        "estado",
+    )
+    disponibilidad_texto = (
+        f"Capturas: {capturas_14}; pipeline: {pipeline_14}"
+    )
+
+    st.subheader("Evaluaci\u00f3n del Sello TDL")
+    st.warning("Solicitud pendiente")
+
+    st.caption(
+        "Evaluaci\u00f3n basada en evidencias disponibles. "
+        "Los resultados de auditor\u00edas anteriores no "
+        "constituyen verificaci\u00f3n continua."
+    )
+
+    campos_oro = [
+        "periodo",
+        "fuente",
+        "serie_id",
+        "indicador",
+        "valor",
+        "unidad",
+        "archivo_origen",
+    ]
+
+    completitud_oro = "No disponible"
+
+    if oro is not None and not oro.empty:
+        if set(campos_oro).issubset(oro.columns):
+            datos = oro[campos_oro].copy()
+
+            for campo in datos.select_dtypes(include="object"):
+                datos[campo] = datos[campo].replace(
+                    r"^\\s*$", pd.NA, regex=True
+                )
+
+            completas = int(datos.notna().sum().sum())
+            total = datos.size
+            porcentaje = completas / total * 100
+
+            completitud_oro = (
+                f"{porcentaje:.2f}% "
+                f"({completas}/{total} celdas)"
+            )
+        else:
+            completitud_oro = "Esquema incompleto"
+
+
+    # Cobertura obtenida del reporte estructurado.
+    ruta_cobertura = (
+        RAIZ / "data/reportes/cobertura_sello_tdl.json"
+    )
+
+    cobertura_texto = "Sin evidencia"
+    cobertura_estado = "Pendiente"
+
+    if ruta_cobertura.is_file():
+        try:
+            reporte = json.loads(
+                ruta_cobertura.read_text(encoding="utf-8-sig")
+            )
+
+            porcentaje_cobertura = float(
+                reporte["totals"]["percent_covered"]
+            )
+            fecha_cobertura = reporte.get(
+                "meta", {}
+            ).get("timestamp", "Fecha no disponible")
+
+            cobertura_texto = (
+                f"{porcentaje_cobertura:.2f}% "
+                f"(minimo 60%; medicion {fecha_cobertura})"
+            )
+
+            cobertura_estado = (
+                "Cumple en reporte disponible"
+                if porcentaje_cobertura >= 60
+                else "No cumple"
+            )
+
+        except (OSError, ValueError, KeyError, TypeError):
+            cobertura_texto = "Reporte invalido"
+
+
+    # Evidencia de seguridad registrada.
+    ruta_seguridad = RAIZ / "data/reportes/seguridad_sello_tdl.json"
+
+    secretos_texto = "Sin evidencia"
+    secretos_estado = "Pendiente"
+    vulnerabilidades_texto = "Sin evidencia"
+    vulnerabilidades_estado = "Pendiente"
+
+    if ruta_seguridad.is_file():
+        try:
+            seguridad = json.loads(
+                ruta_seguridad.read_text(encoding="utf-8-sig")
+            )
+
+            hallazgos = int(seguridad["gitleaks"]["hallazgos"])
+            vulnerabilidades = int(
+                seguridad["pip_audit"][
+                    "vulnerabilidades_conocidas_reportadas"
+                ]
+            )
+            commit_seguridad = str(
+                seguridad["commit_referencia"]
+            )[:7]
+
+            secretos_texto = (
+                f"{hallazgos} hallazgos; "
+                f"referencia {commit_seguridad}"
+            )
+            vulnerabilidades_texto = (
+                f"{vulnerabilidades} vulnerabilidades conocidas; "
+                f"referencia {commit_seguridad}"
+            )
+
+            secretos_estado = "Evidencia historica"
+            vulnerabilidades_estado = "Evidencia historica"
+
+        except (OSError, ValueError, KeyError, TypeError):
+            secretos_texto = "Reporte invalido"
+            vulnerabilidades_texto = "Reporte invalido"
+
+    criterios = pd.DataFrame([
+        {
+            "Criterio": "Disponibilidad (14 d\u00edas)",
+            "Medici\u00f3n": disponibilidad_texto,
+            "Estado": "Pendiente",
+        },
+        {
+            "Criterio": "Completitud Oro",
+            "Medici\u00f3n": completitud_oro,
+            "Estado": "Umbral pendiente de confirmar",
+        },
+        {
+            "Criterio": "Cobertura de c\u00f3digo",
+            "Medici\u00f3n": cobertura_texto,
+            "Estado": cobertura_estado,
+        },
+        {
+            "Criterio": "Secretos",
+            "Medici\u00f3n": secretos_texto,
+            "Estado": secretos_estado,
+        },
+        {
+            "Criterio": "Hallazgos cr\u00edticos",
+            "Medici\u00f3n": vulnerabilidades_texto,
+            "Estado": vulnerabilidades_estado,
+        },
+        {
+            "Criterio": "Reproducci\u00f3n por tercero",
+            "Medici\u00f3n": "Sin validaci\u00f3n independiente",
+            "Estado": "Pendiente",
+        },
+    ])
+
+    st.dataframe(
+        criterios,
+        width="stretch",
+        hide_index=True,
+    )
+
+    st.info(
+        "El Sello TDL solo se mostrar\u00e1 como acreditado "
+        "cuando los seis criterios cumplan sus umbrales "
+        "y tengan evidencia verificable."
+    )
 
 
 # MAPA TERRITORIAL
@@ -2259,6 +2446,150 @@ with tab_pca:
         else:
             st.success("Resultados PCA cargados correctamente.")
 
+
+            # Visualizacion e interpretacion de PCA - E3
+            columnas_scores = {"municipio", "PC1", "PC2"}
+            columnas_varianza = {
+                "componente",
+                "varianza_explicada_pct",
+                "varianza_acumulada_pct",
+            }
+
+            if (
+                columnas_scores.issubset(scores.columns)
+                and columnas_varianza.issubset(varianza.columns)
+            ):
+                componentes = varianza.set_index("componente")
+                pc1_pct = float(
+                    componentes.loc["PC1", "varianza_explicada_pct"]
+                )
+                pc2_pct = float(
+                    componentes.loc["PC2", "varianza_explicada_pct"]
+                )
+                acumulada_pct = float(
+                    componentes.loc["PC2", "varianza_acumulada_pct"]
+                )
+
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Varianza PC1", f"{pc1_pct:.2f} %")
+                c2.metric("Varianza PC2", f"{pc2_pct:.2f} %")
+                c3.metric(
+                    "Varianza acumulada PC1 + PC2",
+                    f"{acumulada_pct:.2f} %",
+                )
+
+                st.subheader("Distribuci\u00f3n municipal: PC1 y PC2")
+
+                figura_scores = px.scatter(
+                    scores,
+                    x="PC1",
+                    y="PC2",
+                    text="municipio",
+                    hover_name="municipio",
+                    hover_data={"cvegeo": True},
+                    labels={
+                        "PC1": f"PC1 ({pc1_pct:.2f} %)",
+                        "PC2": f"PC2 ({pc2_pct:.2f} %)",
+                    },
+                    title="Posici\u00f3n de los municipios en el PCA",
+                )
+                figura_scores.update_traces(
+                    textposition="top center",
+                    marker={"size": 12},
+                )
+                figura_scores.add_hline(
+                    y=0,
+                    line_dash="dash",
+                    line_color="gray",
+                )
+                figura_scores.add_vline(
+                    x=0,
+                    line_dash="dash",
+                    line_color="gray",
+                )
+                figura_scores.update_layout(
+                    height=600,
+                    margin={"l": 30, "r": 30, "t": 60, "b": 30},
+                )
+
+                st.plotly_chart(
+                    figura_scores,
+                    width="stretch",
+                    key="pca_municipios_pc1_pc2",
+                )
+
+                st.caption(
+                    "Cada punto representa un municipio de Colima. "
+                    "La cercan\u00eda refleja similitud relativa en "
+                    "los dos componentes representados; no implica "
+                    "una agrupaci\u00f3n estad\u00edstica formal."
+                )
+
+                st.subheader("Interpretaci\u00f3n de componentes")
+
+                st.markdown(
+                    "**PC1 - Condiciones generales de vivienda:** "
+                    "se relaciona positivamente con agua, drenaje, "
+                    "electricidad, lavadora e internet, y "
+                    "negativamente con ocupantes por cuarto. "
+                    "Resume un contraste de condiciones de vivienda."
+                )
+
+                st.markdown(
+                    "**PC2 - Diferencias entre perfiles de vivienda:** "
+                    "contrasta principalmente lavadora e internet "
+                    "con drenaje, electricidad, agua y ocupantes "
+                    "por cuarto, de acuerdo con las cargas obtenidas."
+                )
+
+                st.info(
+                    "Colima y Villa de \u00c1lvarez presentan "
+                    "posiciones relativamente cercanas. "
+                    "Minatitl\u00e1n y Tecom\u00e1n muestran "
+                    "posiciones diferenciadas en el plano. "
+                    "Son observaciones exploratorias, no grupos "
+                    "confirmados mediante clustering."
+                )
+
+                st.caption(
+                    "Interpretaciones basadas en las cargas PCA "
+                    "del Censo 2020. El signo de los componentes "
+                    "es convencional y no representa causalidad."
+                )
+
+                st.subheader("Varianza explicada por componente")
+
+                figura_varianza = px.bar(
+                    varianza,
+                    x="componente",
+                    y="varianza_explicada_pct",
+                    text="varianza_explicada_pct",
+                    labels={
+                        "componente": "Componente",
+                        "varianza_explicada_pct": "Varianza explicada (%)",
+                    },
+                )
+                figura_varianza.update_traces(
+                    texttemplate="%{y:.2f} %",
+                    textposition="outside",
+                )
+                figura_varianza.update_layout(
+                    yaxis_range=[0, 85],
+                    height=400,
+                )
+
+                st.plotly_chart(
+                    figura_varianza,
+                    width="stretch",
+                    key="pca_varianza_componentes",
+                )
+
+            else:
+                st.warning(
+                    "Las salidas PCA no contienen todas las "
+                    "columnas necesarias para las visualizaciones."
+                )
+
             st.subheader("Puntuaciones municipales")
             st.dataframe(scores, hide_index=True)
 
@@ -2272,5 +2603,5 @@ st.divider()
 
 st.caption(
     "Trusted Data Lab | Observatorio de Vivienda "
-    "y Costos de Colima | E2"
+    "y Costos de Colima | E3"
 )
