@@ -1,4 +1,5 @@
 import json
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -8,9 +9,12 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from tablero.sello_tdl import medir_disponibilidad
-
 RAIZ = Path(__file__).resolve().parents[1]
+
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from tablero.sello_tdl import medir_disponibilidad
 
 RUTA_MAPA = RAIZ / "data/plata/municipios_colima_2026.gpkg"
 
