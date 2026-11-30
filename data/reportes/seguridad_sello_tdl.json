@@ -1,0 +1,17 @@
+{
+  "fecha_registro_utc": "2026-11-30T01:33:12.897413+00:00",
+  "commit_referencia": "9120e1e7f5e81797ea20c926e5ccf0beea1119d5",
+  "arbol_limpio": false,
+  "gitleaks": {
+    "hallazgos": 0,
+    "commits_examinados_reportados": 165,
+    "alcance": "Historial Git examinado"
+  },
+  "pip_audit": {
+    "vulnerabilidades_conocidas_reportadas": 0,
+    "alcance": "requirements.txt",
+    "origen": "Ejecucion manual previa de pip-audit",
+    "resultado_revalidado_en_este_paso": false
+  },
+  "nota": "Registro de verificaciones anteriores. No acredita una auditoria nueva ni continua."
+}
