@@ -1,4 +1,4 @@
-﻿# Credenciales y configuracion local
+# Credenciales y configuracion local
 .env
 .env.*
 !.env.example
@@ -69,3 +69,8 @@ logs/*
 
 # Evidencia de ejecuciones del pipeline
 !logs/pipeline_ejecuciones.csv
+
+# Resultados multivariados verificados de E3
+!data/oro/e3_pca_scores.csv
+!data/oro/e3_pca_cargas.csv
+!data/oro/e3_varianza_pca.csv

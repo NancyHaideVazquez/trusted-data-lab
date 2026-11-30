@@ -13,7 +13,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -94,7 +94,7 @@ def medir(datos: pd.DataFrame, configuracion: str, esperado: str) -> dict:
             valida = salida == esperado
             if not valida:
                 raise ValueError('Checksum de salida diferente de entrada')
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - registrar fallos del benchmark
         errores = 1
         detalle = f'{type(exc).__name__}: {exc}'
     finally:
@@ -131,7 +131,7 @@ def redactar(resultados: pd.DataFrame, entrada: str):
 ## Alcance y antecedentes
 Este experimento compara exclusivamente el tramo de escritura, lectura y reensamblado CSV del experimento E2 X05. **No demuestra por si solo una mejora del extractor externo ni del pipeline completo**. No realiza llamadas a APIs y no modifica Bronce. La integracion y la trazabilidad se realizan con funciones existentes de E1/E2.
 
-- Fecha de generacion UTC: {datetime.now(timezone.utc).isoformat()}
+- Fecha de generacion UTC: {datetime.now(UTC).isoformat()}
 - Plataforma: {platform.platform()}; Python {sys.version.split()[0]}; pandas {pd.__version__}; psutil {psutil.__version__}
 - Semilla: {SEMILLA}; replicas por configuracion: {REPLICAS}; orden aleatorizado dentro de cada par.
 - Entrada: `data/reportes/limpieza_preliminar_inegi.csv` y `data/reportes/reduccion_banxico.csv`.
@@ -181,7 +181,7 @@ def main():
         rng.shuffle(orden)
         for config in orden:
             m = medir(datos, config, esperado)
-            fila = {'fecha_utc': datetime.now(timezone.utc).isoformat(), 'replica': replica,
+            fila = {'fecha_utc': datetime.now(UTC).isoformat(), 'replica': replica,
                     'configuracion': config, 'registros_entrada': len(datos),
                     'checksum_entrada': esperado, **m}
             resultados.append(fila)

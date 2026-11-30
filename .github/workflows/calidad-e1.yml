@@ -40,7 +40,7 @@ jobs:
         run: python -m pip_audit -r requirements.txt --progress-spinner off
 
       - name: Revisar codigo con Ruff
-        run: python -m ruff check . --exclude e3 --output-format concise
+        run: python -m ruff check . --output-format concise
 
       - name: Ejecutar pruebas automatizadas
         run: |
