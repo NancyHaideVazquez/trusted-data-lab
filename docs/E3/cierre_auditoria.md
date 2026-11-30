@@ -4,6 +4,8 @@
 **Rama de trabajo:** `fix/e3-cierre-auditoria`
 **Referencia:** `docs/E3/auditoria-cruzada-observatorio-vivienda.md`
 
+**Actualización del 30 de noviembre:** las secciones 1–5 conservan el corte histórico del 29 de noviembre. Para el estado posterior a la integración, consultar la sección 6, que actualiza las observaciones de Ruff y CI sin eliminar las limitaciones pendientes.
+
 ## 1. Objetivo
 
 Documentar las acciones correctivas realizadas sobre los hallazgos
@@ -306,3 +308,38 @@ de Ruff en `e3/`.
 
 No se incluyeron en las correcciones los archivos de perfilado
 ni los reportes locales de seguridad ajenos a esta intervención.
+
+## 6. Actualización posterior a la integración E3 — 30 de noviembre de 2026
+
+**Versión evaluada:** `295d57a5d5c24cdd9369b03c91284322f37ed207` (`main`).
+
+Los PR #20, #21 y #22 integraron las correcciones de auditoría, el trabajo estadístico y la evaluación del sello. Las cifras anteriores se mantienen como evidencia histórica de la intervención inicial.
+
+| Verificación | Resultado actualizado |
+|---|---|
+| Suite local ordinaria | 269 pruebas aprobadas en 97.94 s |
+| Ruff local | `python -m ruff check .`: All checks passed! |
+| Cobertura `src` y `pipeline` | 65.03 %, 1698 de 2611 sentencias |
+| Suite con cobertura | 267 aprobadas y dos timeouts de AppTest |
+| Repetición aislada | `test_filtro_todos_municipios` y `test_pestana_pca`: 2/2 en 10.64 s, sin cobertura |
+| CI integrado | [Calidad #77](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46339706464), success |
+| CI intermedio | [Calidad #72](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46327155342) y [#69](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46322907189), success |
+
+### Seguimiento actualizado
+
+| Hallazgo | Estado al 30 de noviembre |
+|---|---|
+| AC-01 | Consolidación y trazabilidad implementadas. CI general favorable; falta verificar captura y publicación automáticas posteriores al cambio mediante evidencia específica. |
+| AC-02 | Advertencia de promedio provisional implementada; persiste la limitación de cobertura mensual. |
+| AC-03 | Producto Oro oficial versionado; falta acreditar reproducción integral independiente y publicación automática posterior al cambio. |
+| AC-04 | Cron diario configurado; cumplimiento real y disponibilidad de 14 días pendientes. |
+| AC-05 | Variables censales municipales incorporadas; CI general favorable. Reproducción integral independiente pendiente. |
+| AC-06 | Umbral del 60 % superado. Se documentan los dos timeouts locales con cobertura y la repetición aislada satisfactoria; CI #77 exitoso. |
+| AC-07 | Los cinco errores históricos de `e3/` ya no aparecen en Ruff local. Falta confirmar el alcance exacto del workflow y la eliminación de cualquier exclusión temporal. |
+| AC-08 | Controles incorporados y CI general favorable; resultados históricos de seguridad limitados al alcance revisado. |
+| AC-09 | Inventario y referencias verificados en la intervención inicial; automatización integral de hashes y rutas pendiente de confirmación. |
+| AC-10 | Actualización documental en curso; se conservan pendientes externos y limitaciones. |
+
+La ejecución de captura #70 fue exitosa, pero su commit `8a89d91` precede a las correcciones de auditoría; no acredita por sí sola la publicación automática del pipeline corregido.
+
+No se declara el cierre independiente de todos los hallazgos ni la acreditación del Sello TDL. El estado general permanece como **Solicitud pendiente**. La revisión del equipo auditor externo sobre E3 y el enlace público del tablero aún no se han confirmado.

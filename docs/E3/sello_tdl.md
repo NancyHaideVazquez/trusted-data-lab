@@ -1,4 +1,4 @@
-﻿# E3 - Evaluación del Sello Trusted Data Lab
+# E3 - Evaluación del Sello Trusted Data Lab
 
 ## 1. Objetivo
 
@@ -14,7 +14,7 @@ Evaluar seis criterios verificables para solicitar el Sello TDL.
 | Completitud Oro | 100 %; 3948/3948 celdas | Medido; umbral por confirmar |
 | Cobertura de código | 65.03 %; mínimo 60 % | Cumple |
 | Secretos | 0 detecciones en 165 commits | Cumple en historial examinado |
-| Hallazgos críticos | 0 vulnerabilidades conocidas en pip-audit | Cumple en dependencias examinadas |
+| Hallazgos críticos | Auditoría cruzada de E2: 0 críticos; pip-audit: 0 vulnerabilidades conocidas en dependencias examinadas | Evidencia favorable; seguimiento E3 pendiente |
 | Reproducción por tercero | Reproducción en entorno limpio completada por la responsable del desarrollo en el commit `4833e29`. | Validación independiente pendiente |
 
 ## 3. Evidencias
@@ -44,8 +44,13 @@ Gitleaks examinó 165 commits y no encontró secretos.
 El resultado se limita al historial Git examinado.
 
 ### Hallazgos críticos
-pip-audit no encontró vulnerabilidades conocidas en las
-dependencias evaluadas.
+La auditoría cruzada recibida sobre E2 registró cinco hallazgos
+mayores, cinco menores y cero críticos.
+
+Por separado, pip-audit no encontró vulnerabilidades conocidas
+en las dependencias evaluadas. Este resultado no sustituye
+una auditoría integral del producto ni acredita por sí solo
+la ausencia de hallazgos críticos en E3.
 
 ### Reproducción por tercero
 La reproducción propia está documentada en
@@ -89,7 +94,7 @@ La pestaña Sello TDL utiliza las siguientes fuentes:
 | Completitud Oro | data/oro/indicadores_mensuales.csv | Cálculo dinámico de campos obligatorios |
 | Cobertura | data/reportes/cobertura_sello_tdl.json | Lectura de reporte fechado |
 | Secretos | data/reportes/seguridad_sello_tdl.json | Evidencia histórica de Gitleaks |
-| Hallazgos críticos | data/reportes/seguridad_sello_tdl.json | Evidencia histórica de pip-audit |
+| Hallazgos críticos | docs/E3/auditoria-cruzada-observatorio-vivienda.md y docs/E3/cierre_auditoria.md | Auditoría recibida y seguimiento de correcciones; pip-audit como evidencia complementaria |
 | Reproducción por tercero | docs/E3/reproducibilidad.md | Validación independiente pendiente |
 
 ### Limitaciones
@@ -111,8 +116,16 @@ Por estas razones, el estado general permanece como
 
 ### Verificación local
 
-Se ejecutaron 269 pruebas automatizadas satisfactoriamente.
-Ruff finalizó sin errores.
+En el commit 295d57a se ejecutaron 269 pruebas automatizadas
+satisfactoriamente y Ruff finalizó sin errores.
+
+La ejecución local con cobertura obtuvo 65.03 %, con 267 pruebas
+aprobadas y dos fallos por tiempo de espera de Streamlit AppTest.
+Las dos pruebas aprobaron posteriormente en una ejecución aislada
+sin cobertura. No se confirmó la causa raíz de los tiempos de espera.
+
+El workflow de calidad #77 terminó satisfactoriamente:
+https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46339706464
 
 La pestaña Sello TDL fue comprobada visualmente en Streamlit local.
 La publicación y verificación del enlace público permanecen pendientes.

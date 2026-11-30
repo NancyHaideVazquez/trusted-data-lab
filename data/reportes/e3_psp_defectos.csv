@@ -39,3 +39,13 @@ nancy,22,E2,configuracion,pruebas,True,25.0,Plotly no estaba instalado en el ent
 nancy,23,E2,codigo,pruebas,True,15.0,AppTest utilizaba una ruta relativa incorrecta; se corrigio mediante pathlib y se aprobaron las ocho pruebas del tablero
 nancy,24,E3,codigo,pruebas,True,,ModuleNotFoundError al importar reduccion durante las pruebas con pytest; se corrigió la importación para permitir la ejecución del módulo y se verificó con pruebas aprobadas
 nancy,25,E3,codigo,pruebas,True,,GitHub Actions falló por 17 observaciones de Ruff relacionadas con importaciones variables sin utilizar atributos mutables y una afirmación inválida; se corrigieron y verificaron 207 pruebas con 65 por ciento de cobertura
+nancy,26,E3,codigo,codigo,True,,Faltaba integrar trazabilidad del archivo de origen fecha de ingesta e identificación de meses provisionales; se incorporaron las columnas y verificó la publicación en Plata y Oro
+nancy,27,E3,codigo,codigo,True,,El cron estaba configurado para ejecutarse cada cinco minutos; se corrigió a una ejecución diaria a las 12:00 UTC
+nancy,28,E3,codigo,pruebas,True,,No se contaba con el producto municipal de vivienda requerido; se incorporaron los indicadores oficiales del Censo 2020 y pruebas de reproducción
+nancy,29,E3,codigo,pruebas,True,,El workflow no exigía un porcentaje mínimo de cobertura; se configuró pytest-cov con umbral del 60 por ciento
+nancy,30,E3,codigo,pruebas,True,,Ruff detectó problemas de importaciones y estilo además de un script duplicado; se corrigieron los archivos propios y se documentaron los hallazgos pendientes de E3
+nancy,31,E3,codigo,pruebas,True,,Faltaban controles de auditoría de dependencias y detección de secretos en CI; se integraron pip-audit y Gitleaks
+nancy,32,E3,codigo,pruebas,True,,El inventario no reconocía el JSON de metadatos geográficos como una ficha descriptiva; se ajustó la lectura y se verificaron 143 archivos sin errores
+nancy,33,E3,codigo,pruebas,True,,Se identificaron caracteres dañados cifras de pruebas desactualizadas y estados incorrectos de CI; se corrigieron y actualizaron las evidencias
+nancy,34,E3,codigo,pruebas,True,,Git detectó espacios finales y finales de línea problemáticos; se corrigieron y verificó git diff --cached --check
+nancy,35,E3,codigo,pruebas,True,,GitHub Actions reportó obsolescencia de Node.js 20 en las acciones utilizadas; se actualizaron a versiones compatibles con Node.js 24 y se verificó la ejecución exitosa sin advertencias

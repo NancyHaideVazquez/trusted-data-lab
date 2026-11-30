@@ -19,12 +19,15 @@ Desarrollar un observatorio que integre información económica oficial, aplique
 
 - **INEGI:** API de Indicadores; información histórica económica, incluida la serie de inflación analizada en E1.
 - **Banco de México (Banxico):** API del Sistema de Información Económica (SIE); indicadores financieros, incluida la TIIE analizada en E1.
+- **INEGI:** Marco Geoestadístico municipal 2026 y Censo de Población y Vivienda 2020 (ITER), para el análisis territorial de E2 y E3.
 
 Las capturas originales se conservan en Bronce y se atribuyen a las instituciones de origen.
 
 ## Tecnologías
 
-- Python 3.11, Requests y Pandas.
+- Python, Requests y Pandas (validación local E3 con Python 3.12.13).
+- GeoPandas, Streamlit y Plotly para análisis y visualización territorial.
+- Scikit-learn, SciPy y Statsmodels para análisis multivariado y estadístico.
 - Pandera para validación de estructuras y reglas de datos.
 - Statsmodels para análisis de series temporales y pronósticos.
 - Pytest y pytest-cov para pruebas y cobertura.
@@ -63,7 +66,9 @@ trusted-data-lab/
 │   ├── bronce/
 │   ├── plata/
 │   ├── oro/
-│   └── cuarentena/
+│   ├── cuarentena/
+│   ├── reportes/
+│   └── publicacion/
 ├── docs/
 │   ├── E0/
 │   ├── E1/
@@ -71,8 +76,14 @@ trusted-data-lab/
 │   │   ├── plan_sqa.md
 │   │   ├── matriz_requerimientos.md
 │   │   └── ENTREGA.md          # Documento de cierre E1
-│   └── relatoria-E1.md         # Documento de cierre E1
+│   ├── E2/
+│   ├── E3/
+│   ├── relatoria-E1.md
+│   └── relatoria-E2.md
 ├── extractores/
+├── pipeline/
+├── e3/
+├── tablero/
 ├── src/
 ├── tests/
 ├── logs/
@@ -168,9 +179,10 @@ El workflow [`captura.yml`](.github/workflows/captura.yml) ejecuta las capturas 
 
 El workflow [`calidad-e1.yml`](.github/workflows/calidad-e1.yml) se activa mediante `push`, `pull_request` o ejecución manual. Comprueba:
 
-1. **Ruff** sobre `src` y `tests`.
-2. **Pytest** sobre `tests/`.
+1. **Ruff** para revisión estática; el alcance exacto se define en el workflow.
+2. **Pytest** y cobertura de `src` y `pipeline`, con umbral del 60 % en E3.
 3. **Pruebas de la puerta de calidad**, incluidas validaciones de datos, Cuarentena y pipeline.
+4. **Gitleaks y pip-audit** para revisión de secretos y dependencias, incorporados en E3.
 
 La ejecución **Calidad E1 - Trusted Data Lab #1**, asociada al commit `02dc26e`, se observó completada satisfactoriamente en GitHub Actions. Esto demuestra la ejecución del workflow, sin implicar una auditoría exhaustiva de todas las capturas históricas.
 
@@ -181,7 +193,7 @@ python -m ruff check src tests --output-format concise
 python -m pytest tests/ -q
 ```
 
-**Resultado local actualizado (13 de noviembre): 131 pruebas aprobadas y 65 % de cobertura de `src`**, superior a la meta del 60 %. Evidencia en [`docs/E1/evidencia_pruebas_cobertura.txt`](docs/E1/evidencia_pruebas_cobertura.txt), commit [`85d6cae`](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/85d6cae) de `e1parte1d`. Ruff sin observaciones corresponde a la verificación anterior; la integración a `main` y el CI del nuevo commit están pendientes de comprobar.
+**Resultado histórico local de E1 (13 de noviembre): 131 pruebas aprobadas y 65 % de cobertura de `src`**, superior a la meta del 60 %. Evidencia en [`docs/E1/evidencia_pruebas_cobertura.txt`](docs/E1/evidencia_pruebas_cobertura.txt), commit [`85d6cae`](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/85d6cae) de `e1parte1d`. Ruff sin observaciones corresponde a la verificación anterior; esa evidencia corresponde a la rama y fecha indicadas, no al cierre E3.
 
 ## Resultados de Ingeniería de Datos · E1
 
@@ -256,7 +268,7 @@ La entrevista de campo se realizó mediante WhatsApp con una persona del sector 
 | **E3 — Mapa multivariado y sello** | 30 de noviembre | PCA, MANOVA, mapa multivariado, publicación y auditoría. |
 | **E4 — Demo Day y cierre** | 2 y 4 de diciembre | Demostración, reportes finales, modelo de negocio y video. |
 
-Cada entrega debe conservar evidencias de las tres materias. Cuando corresponda, el equipo creará la etiqueta Git de cierre (`e0`, `e1`, `e2`, `e3`, `e4`); **no se da por creada la etiqueta `e1` en este documento**.
+Cada entrega debe conservar evidencias de las tres materias. Las etiquetas Git identifican los cortes de entrega. La etiqueta `e3` queda pendiente hasta integrar y verificar la documentación final.
 
 ## Integrantes
 
@@ -267,9 +279,9 @@ Ambos integrantes participan en actividades de calidad, pruebas, documentación 
 
 ## Estado del proyecto
 
-**Etapa actual: cierre tecnico y documental de E2 (24 de noviembre de 2026).**
+**Etapa actual: cierre técnico y documental de E3 (30 de noviembre de 2026).**
 
-Se implementaron las capas Bronce, Plata, Oro y Cuarentena, se generaron análisis y pronósticos de dos series temporales, se aprobaron **131 pruebas locales con 65 % de cobertura** (commit `85d6cae` en `e1parte1d`) y se verificó anteriormente una ejecución satisfactoria del workflow de Calidad E1 (commit `02dc26e`). Continúan pendientes la revisión conjunta de los documentos de cierre, la integración a `main`, la comprobación del CI actualizado, el registro de tiempo posterior de David, la etiqueta `e1` y las limitaciones declaradas de fiabilidad y residuos de Banxico.
+La integración técnica se encuentra en `main`, commit `295d57a`, tras los PR #20 (auditoría), #21 (integración de E3) y #22 (PCA y Sello TDL). La validación local obtuvo 269 pruebas aprobadas y Ruff sin errores. El workflow de calidad #77 terminó satisfactoriamente. El Sello TDL permanece como **Solicitud pendiente**; véanse los resultados y limitaciones de E3 al final de este documento.
 
 ---
 
@@ -388,8 +400,7 @@ La comprobacion local se realizo en Windows mediante un
 entorno virtual independiente y las dependencias declaradas
 en requirements.txt.
 
-La validacion remota de los cambios recientes mediante
-GitHub Actions con Python 3.11 permanece pendiente.
+Esta tabla conserva la validación histórica de E2. La validación remota de la versión integrada E3 se documenta más adelante.
 
 ### Experimentacion estadistica
 
@@ -425,9 +436,79 @@ Las evaluaciones no constituyen una certificacion formal.
 
 ### Pendientes y limitaciones
 
-- Auditoria cruzada Q04.
-- Validacion remota de los cambios recientes.
+- La auditoría cruzada Q04 fue realizada posteriormente; sus correcciones y pendientes se documentan en E3.
+- La integración E3 cuenta con CI satisfactorio; esto no sustituye las evidencias históricas de E2.
 - Verificacion de las condiciones especificas de
   redistribucion de la API SIE de Banxico.
 - La fecha exacta de ingesta geoespacial no pudo recuperarse;
   se conservan las evidencias disponibles.
+
+## E3 — Mapa multivariado, publicación y sello
+
+### Ingeniería de Datos
+
+- Optimización y comparación experimental del procesamiento, dentro del alcance del benchmark documentado.
+- Consolidación de capturas históricas y oportunas, trazabilidad y huellas SHA-256.
+- Producto económico oficial versionado: `data/oro/indicadores_mensuales.csv` (564 registros en la revisión documentada).
+- Publicación del dataset y datasheet; consultar las condiciones y limitaciones de redistribución antes de reutilizarlo.
+- Variables municipales de vivienda del Censo 2020 y geometrías del Marco Geoestadístico 2026. No representan precios inmobiliarios municipales ni condiciones censales de 2026.
+
+### Análisis Estadístico
+
+| Análisis | Resultado documentado |
+|---|---|
+| PCA | 10 municipios, seis variables de vivienda; PC1 y PC2 explican aproximadamente 92.09 % de la varianza. |
+| MANOVA | 284 localidades con datos completos, diez grupos municipales y seis variables; Pillai ≈ 0.5072, p nominal ≈ 1.31 × 10⁻¹⁰. |
+
+El MANOVA es exploratorio: existen incumplimientos de normalidad y homogeneidad de covarianzas, exclusión de localidades con datos faltantes y dependencia espacial no descartada. El PCA describe diferencias relativas, no clasifica pobreza ni mide precios de vivienda.
+
+### Calidad en los Sistemas de Información
+
+- Evaluación académica de procesos con MoProSoft y CMMI; retrospectiva PSP con tiempos y defectos registrados. No constituye certificación formal.
+- Auditoría cruzada realizada y recibida, con seguimiento de AC-01 a AC-10.
+- Controles de calidad y seguridad integrados en GitHub Actions.
+
+### Validación técnica al 30 de noviembre
+
+Versión evaluada: `295d57a`.
+
+| Verificación | Resultado |
+|---|---|
+| Pytest ordinario | 269/269, 97.94 s |
+| Ruff local (`python -m ruff check .`) | Sin errores |
+| Cobertura de `src` y `pipeline` | 65.03 %, mínimo 60 % |
+| Suite local con cobertura | 267/269; dos timeouts de AppTest |
+| Repetición aislada sin cobertura | 2/2, 10.64 s |
+| CI de calidad | [#77 satisfactorio](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46339706464) |
+
+La repetición aislada no equivale a una nueva ejecución completa con cobertura. La cobertura y el éxito de CI no demuestran ausencia de todos los defectos.
+
+### Tablero E3
+
+```bash
+python -m streamlit run tablero/app.py
+```
+
+Acceso local: http://localhost:8501. El tablero integra mapa territorial, indicadores económicos, calidad, trazabilidad, PCA y evaluación del Sello TDL. El enlace público aún no ha sido confirmado para este cierre.
+
+### Evaluación del Sello TDL
+
+| Criterio | Resultado de referencia | Estado |
+|---|---|---|
+| Disponibilidad de 14 días ≥ 95 % | Capturas 13/14; pipeline 2/14; medición preliminar con el día 30 en curso | Pendiente |
+| Completitud Oro ≥ 95 % | 3948/3948 celdas obligatorias (100 %) | Cumple en medición documentada |
+| Cobertura ≥ 60 % | 65.03 % | Cumple el umbral |
+| Secretos | 0 detecciones en 165 commits examinados | Evidencia favorable, limitada al historial revisado |
+| Hallazgos críticos abiertos | Auditoría recibida sin críticos; pip-audit sin vulnerabilidades conocidas en revisión documentada | Evidencia favorable; seguimiento de hallazgos |
+| Reproducción por tercero | Reproducción propia documentada; validación independiente E3 no confirmada | Pendiente |
+
+**Estado: Solicitud pendiente.** La disponibilidad por días no equivale al cumplimiento de todas las ejecuciones programadas. Los resultados de seguridad históricos no acreditan automáticamente commits posteriores.
+
+### Documentación E3
+
+- [Optimización](docs/E3/optimizacion.md) · [Datasheet](docs/E3/datasheet.md) · [Publicación](data/publicacion/README.md).
+- [PCA y MANOVA](docs/E3/estadistica.md) · [Calidad de procesos y PSP](docs/E3/calidad_proceso.md).
+- [Auditoría recibida](docs/E3/auditoria-cruzada-observatorio-vivienda.md) · [Auditoría realizada](docs/E3/auditoria_cruzada_antojo_colima.md) · [Cierre de auditoría](docs/E3/cierre_auditoria.md).
+- [Seguridad](docs/E3/auditoria_secretos.md) · [Reproducibilidad](docs/E3/reproducibilidad.md) · [Sello TDL](docs/E3/sello_tdl.md).
+
+Pendientes de cierre: enlace público, revisión conjunta, etiqueta `e3` y formulario. No se declara acreditado el sello.
