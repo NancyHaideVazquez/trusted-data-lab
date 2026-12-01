@@ -4,8 +4,8 @@
 **Equipo:** David Cuevas Farías y Nancy Haide Vázquez Ávalos
 **Fecha:** 30 de noviembre de 2026
 **Repositorio:** [trusted-data-lab](https://github.com/NancyHaideVazquez/trusted-data-lab)
-**Etiqueta:** `e3` (pendiente de creación tras revisión y fusión del cierre)
-**Tablero público:** URL pendiente de confirmación; disponible localmente mediante Streamlit.
+**Etiqueta:** `e3` (publicada y verificada en GitHub; commit 623c6f1)
+**Tablero público:** [Tablero en Streamlit](https://observatorio-vivienda-colima.streamlit.app/).
 **Versión técnica evaluada:** [`295d57a`](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/295d57a5d5c24cdd9369b03c91284322f37ed207).
 
 ## Resumen en tres líneas
@@ -50,7 +50,7 @@ El primer hash coincide con el Datasheet y el segundo con el cierre de auditorí
 | Matriz y normalidad multivariada (15 pts) | [Informe](estadistica.md), [Matriz](../../data/reportes/e3_matriz.csv), [Correlaciones](../../data/reportes/e3_correlaciones.csv), [Covarianzas](../../data/reportes/e3_covarianzas.csv), [Mardia](../../data/reportes/e3_normalidad.json), [Q-Q](figuras/mahalanobis_qq.png) | David: diez municipios, seis variables, rango seis y cero faltantes en la matriz municipal. Normalidad evaluada con cautela por n=10. |
 | Componentes principales (35 pts) | [Código PCA](../../e3/multivariado.py), [Varianza](../../data/reportes/e3_varianza_pca.csv), [Cargas](../../data/reportes/e3_pca_cargas.csv), [Sedimentación](figuras/pca_scree.png), [Biplot](figuras/pca_biplot.png) | David: estandarización, PC1 70.94 %, PC2 21.14 %, acumulado 92.09 %. |
 | MANOVA (25 pts) | [Informe](estadistica.md), [Código](../../e3/manova.py), [Resultados](../../data/reportes/e3_manova_resultados.csv), [Supuestos](../../data/reportes/e3_manova_box_m.csv), [ANOVA](../../data/reportes/e3_manova_anova.csv), [Retención](../../data/reportes/e3_manova_retencion.csv) | David: 284 localidades completas, diez grupos, seis respuestas, 274 grados de libertad residuales. Interpretación exploratoria por incumplimiento de supuestos. |
-| Mapa en el tablero (15 pts) | [Aplicación](../../tablero/app.py), [Puntuaciones PCA](../../data/reportes/e3_pca_scores.csv), [Indicadores municipales](evidencia_ac05_vivienda.md) | Ambos: David desarrolló el análisis y mejoras del tablero; Nancy integró PCA y Sello. Enlace público pendiente de confirmar. |
+| Mapa en el tablero (15 pts) | [Aplicación](../../tablero/app.py), [Puntuaciones PCA](../../data/reportes/e3_pca_scores.csv), [Indicadores municipales](evidencia_ac05_vivienda.md) | Ambos: David desarrolló el análisis y mejoras del tablero; Nancy integró PCA y Sello. [Tablero publicado](https://observatorio-vivienda-colima.streamlit.app/). |
 
 ### Interpretación de los resultados
 
@@ -133,7 +133,7 @@ python -m streamlit run tablero/app.py
 
 Los comandos de generación pueden actualizar reportes locales; ejecutar en una copia de trabajo destinada a reproducción. Para capturas nuevas se requieren credenciales privadas. El tablero local abre en http://localhost:8501.
 
-Pendientes: confirmar URL pública; verificar cumplimiento de capturas programadas y publicación automática; obtener reproducción independiente E3; revisar correspondencia de la instantánea publicada con Oro actualizado y condiciones de redistribución; revisión conjunta, fusión del cierre, etiqueta `e3` y formulario oficial. No se declara completada la entrega ni acreditado el sello antes de estas comprobaciones.
+Pendientes: verificar cumplimiento de capturas programadas y publicación automática; obtener reproducción independiente E3; revisar correspondencia de la instantánea publicada con Oro actualizado y condiciones de redistribución; revisión conjunta y formulario oficial. La fusión del cierre y la publicación de la etiqueta e3 fueron completadas. No se declara completada la entrega ni acreditado el sello antes de estas comprobaciones.
 
 ## Uso de inteligencia artificial
 

@@ -268,7 +268,7 @@ La entrevista de campo se realizó mediante WhatsApp con una persona del sector 
 | **E3 — Mapa multivariado y sello** | 30 de noviembre | PCA, MANOVA, mapa multivariado, publicación y auditoría. |
 | **E4 — Demo Day y cierre** | 2 y 4 de diciembre | Demostración, reportes finales, modelo de negocio y video. |
 
-Cada entrega debe conservar evidencias de las tres materias. Las etiquetas Git identifican los cortes de entrega. La etiqueta `e3` queda pendiente hasta integrar y verificar la documentación final.
+Cada entrega debe conservar evidencias de las tres materias. Las etiquetas Git identifican los cortes de entrega. La etiqueta `e3` fue publicada y verificada sobre el commit `623c6f1`.
 
 ## Integrantes
 
@@ -281,7 +281,7 @@ Ambos integrantes participan en actividades de calidad, pruebas, documentación 
 
 **Etapa actual: cierre técnico y documental de E3 (30 de noviembre de 2026).**
 
-La integración técnica se encuentra en `main`, commit `295d57a`, tras los PR #20 (auditoría), #21 (integración de E3) y #22 (PCA y Sello TDL). La validación local obtuvo 269 pruebas aprobadas y Ruff sin errores. El workflow de calidad #77 terminó satisfactoriamente. El Sello TDL permanece como **Solicitud pendiente**; véanse los resultados y limitaciones de E3 al final de este documento.
+La integración técnica se encuentra en `main`, commit `295d57a`, tras los PR #20 (auditoría), #21 (integración de E3) y #22 (PCA y Sello TDL). La validación local obtuvo 269 pruebas aprobadas y Ruff sin errores. El workflow de calidad #77 termino satisfactoriamente. El cierre documental se integro mediante el PR #23 y el CI #80 finalizo correctamente sobre el commit `623c6f1`. El Sello TDL permanece como **Solicitud pendiente**; véanse los resultados y limitaciones de E3 al final de este documento.
 
 ---
 
@@ -489,7 +489,7 @@ La repetición aislada no equivale a una nueva ejecución completa con cobertura
 python -m streamlit run tablero/app.py
 ```
 
-Acceso local: http://localhost:8501. El tablero integra mapa territorial, indicadores económicos, calidad, trazabilidad, PCA y evaluación del Sello TDL. El enlace público aún no ha sido confirmado para este cierre.
+Acceso local: http://localhost:8501. El tablero integra mapa territorial, indicadores económicos, calidad, trazabilidad, PCA y evaluación del Sello TDL. Acceso publico: [Observatorio de Vivienda y Costos de Colima](https://observatorio-vivienda-colima.streamlit.app/).
 
 ### Evaluación del Sello TDL
 
@@ -511,4 +511,4 @@ Acceso local: http://localhost:8501. El tablero integra mapa territorial, indica
 - [Auditoría recibida](docs/E3/auditoria-cruzada-observatorio-vivienda.md) · [Auditoría realizada](docs/E3/auditoria_cruzada_antojo_colima.md) · [Cierre de auditoría](docs/E3/cierre_auditoria.md).
 - [Seguridad](docs/E3/auditoria_secretos.md) · [Reproducibilidad](docs/E3/reproducibilidad.md) · [Sello TDL](docs/E3/sello_tdl.md).
 
-Pendientes de cierre: enlace público, revisión conjunta, etiqueta `e3` y formulario. No se declara acreditado el sello.
+Pendientes de cierre: revision conjunta, reproduccion independiente de E3 y formulario oficial. El tablero y la etiqueta `e3` ya fueron publicados. No se declara acreditado el sello.
