@@ -1,0 +1,2 @@
+fecha_utc,configuracion,commit,replica,sha256_bronce,tiempo_s,memoria_pico_mib,codigo_salida,estado,sha256_oro,filas_validas,filas_rechazadas,campos_vacios,claves_duplicadas,detalle
+2026-12-03T04:02:10.348720+00:00,despues,200bcabf9a91ae67324f375e3d814eebc522cf83,1,a53d8e4082b05d22ed1981d53e8b143f97cb72eaa44b391a3ffc037036939830,19.013781,126.82,0,EXITOSO,8a0e65b07c23d897e58614a0b1452c14555bb42ac831fbd15586351e90f873f0,565,0,0,0,

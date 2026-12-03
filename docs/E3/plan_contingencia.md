@@ -44,4 +44,16 @@ Garantizar la continuidad de la demostración ante fallos de conexión, indispon
 
 No se fabricarán observaciones ni se sustituirán datos faltantes por valores ficticios. Se conservará la trazabilidad y se informará sobre cualquier limitación durante la demostración.
 
-El procedimiento de contingencia deberá comprobarse localmente antes del Demo Day.
+La prueba local del procedimiento se documenta en el apartado siguiente.
+## 6. Verificación local posterior
+
+Se ejecutó el procesamiento desde el Bronce versionado en una copia
+limpia de [200bcab](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/200bcabf9a91ae67324f375e3d814eebc522cf83),
+sin consultas nuevas a las API. El
+[registro de la prueba](../../data/reportes/e3_prueba_contingencia.csv)
+contiene 565 registros válidos, cero rechazos, cero campos obligatorios
+vacíos y cero claves duplicadas. Luego se abrió `tablero/app.py` por
+medio de Streamlit AppTest y la aplicación inició sin excepciones
+usando el Oro recién generado. El corte incluye 183 observaciones de
+INEGI y 382 observaciones mensuales de Banxico. Sigue pendiente
+comprobar la actualización en el despliegue público.

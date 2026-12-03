@@ -99,4 +99,16 @@ Actividades realizadas:
 - [Seguimiento de pre-auditoría](E3/preauditoria_sesiones_54_55.md).
 - [Captura automática del 2 de diciembre](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46863426317).
 
-Se conservan los resultados originales de E3 y su etiqueta de entrega. La nueva revisión externa y la prueba del procedimiento de contingencia quedan pendientes de confirmación.
+Se conservan los resultados originales de E3 y su etiqueta de entrega. La revisión externa recibida y la prueba de contingencia se documentan en sus apartados de seguimiento.
+
+### Commits y verificación de la preauditoría express
+
+- [Publicación del dataset, ficha y licencia](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/8146c1f5426f64457ff15a036a73b549120a5cab).
+- [Optimización y mediciones originales](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/53ecdd4a1dbeaa25b76fc59cdad6132a8d751f72).
+- [Cierre de E3](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/623c6f1).
+- [Consolidación documental de las sesiones 54 y 55](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/1a759a2e6f28a754fffe1aa3532cda7579f41beb).
+- [Publicación automática tras la captura #72](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/e6b71378663f15d852fcc9712609099d89d2110e).
+
+Antojo Colima remitió la preauditoría express del 2 de diciembre sobre el corte
+`e6b7137`. Sus observaciones y las acciones posteriores se registran en
+[el seguimiento de la preauditoría](E3/preauditoria_sesiones_54_55.md).

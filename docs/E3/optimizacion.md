@@ -121,3 +121,41 @@ La mejora observada corresponde a esta computadora y a la versión de los datos 
 La optimización del pipeline completo redujo el tiempo promedio de ejecución un **44.54 %** y la memoria máxima RSS muestreada promedio un **36.09 %**, conservando los resultados procesados y sin registrar fallos de ejecución.
 
 El experimento CSV de E2 y esta comparación del pipeline completo constituyen evidencias complementarias. Para evaluar el impacto operativo, se considera principalmente la segunda comparación, porque incluye la ejecución completa del pipeline.
+## 3. Repetición con control por réplica
+
+Se repitió la comparación en Linux el 2 de diciembre de 2026 (hora de
+Colima), con cinco corridas por versión en bloques consecutivos y el mismo
+Bronce. Las versiones comparadas fueron
+[06586af, implementación anterior](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/06586afa1402963779410720c1ce7f752c725741)
+y [53ecdd4, implementación optimizada](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/53ecdd4a1dbeaa25b76fc59cdad6132a8d751f72).
+Son las dos revisiones que delimitan el cambio en `src/transformaciones.py`.
+La repetición es independiente de las cifras originales de Windows.
+
+| Métrica | Antes | Después |
+|---|---:|---:|
+| Tiempo promedio | 2.480436 s | 1.112465 s |
+| Memoria RSS máxima muestreada, promedio | 177.033 MiB | 123.878 MiB |
+| Ejecuciones fallidas | 0 de 5 | 0 de 5 |
+| Filas válidas por réplica | 564 | 564 |
+| Rechazos, campos obligatorios vacíos o claves repetidas por réplica | 0 | 0 |
+
+El tiempo disminuyó 55.15 % y la memoria muestreada 30.03 % en este
+entorno. El SHA-256 de Oro coincidió en las diez ejecuciones. El
+[CSV por réplica](../../data/reportes/e3_pipeline_replicas.csv) guarda
+el commit, la huella del conjunto Bronce, la huella de Oro y los
+resultados de la puerta de calidad. Las réplicas fallidas conservan
+código de salida y diagnóstico sin registrar como suya una salida previa.
+
+Para repetir desde una copia con el script actualizado y las dependencias
+del proyecto, instalar `psutil` y usar copias de trabajo separadas:
+
+```bash
+python -m pip install psutil
+git worktree add --detach ../tdl-antes 06586afa1402963779410720c1ce7f752c725741
+git worktree add --detach ../tdl-despues 53ecdd4a1dbeaa25b76fc59cdad6132a8d751f72
+python -m e3.medir_pipeline --configuracion antes --repositorio ../tdl-antes --replicas 5 --salida e3_repeticion.csv
+python -m e3.medir_pipeline --configuracion despues --repositorio ../tdl-despues --replicas 5 --salida e3_repeticion.csv
+```
+
+Usar un archivo de salida nuevo por experimento. Las copias de trabajo
+se usan porque el pipeline regenera las salidas y añade filas a su bitácora.

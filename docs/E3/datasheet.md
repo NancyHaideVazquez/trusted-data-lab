@@ -235,3 +235,17 @@ actuales de vivienda.
 Los indicadores económicos nacionales no
 representan precios de viviendas ni rentas
 específicas de Colima o Villa de Álvarez.
+### 13.6. Fuentes especializadas del análisis territorial
+
+| Fuente | Estructura y uso | Transformación y limitación |
+|---|---|---|
+| [Censo de Población y Vivienda 2020, ITER](https://www.inegi.org.mx/programas/ccpv/2020/#datos_abiertos) | Tabla por localidad con claves geográficas y variables de vivienda. Aporta seis indicadores para comparar los diez municipios de Colima. | Se usan totales municipales oficiales y se calculan las proporciones documentadas. El año de referencia es 2020. [Variables y procesamiento](evidencia_ac05_vivienda.md). |
+| [Marco Geoestadístico de INEGI](https://www.inegi.org.mx/temas/mg/) | Polígonos y claves municipales del corte de 2026. Aporta la geometría del mapa y de la unión espacial. | Se valida la geometría y se trabaja con la clave municipal. Los puntos representativos se derivan de los polígonos. [Procedencia y trazabilidad](../E2/trazabilidad.md). |
+
+Las dos fuentes territoriales se obtienen como archivos oficiales y se
+atribuyen a INEGI bajo sus condiciones institucionales. Consultar la
+[declaración de ética y reutilización](../etica-datos.md). Las pausas
+internas del extractor son controles del proyecto. Las cuotas oficiales
+de las API de INEGI y SIE siguen sin confirmación documental. Las
+condiciones específicas de redistribución de respuestas completas de
+SIE siguen en revisión.
