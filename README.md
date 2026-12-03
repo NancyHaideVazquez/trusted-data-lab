@@ -512,3 +512,10 @@ Acceso local: http://localhost:8501. El tablero integra mapa territorial, indica
 - [Seguridad](docs/E3/auditoria_secretos.md) · [Reproducibilidad](docs/E3/reproducibilidad.md) · [Sello TDL](docs/E3/sello_tdl.md).
 
 Pendientes de cierre: revision conjunta, reproduccion independiente de E3 y formulario oficial. El tablero y la etiqueta `e3` ya fueron publicados. No se declara acreditado el sello.
+
+### Lectura del tablero E4
+
+La pestaña Resumen presenta el contexto económico nacional y los
+pronósticos documentados de E1. En las pestañas del tablero se incluyen
+lecturas breves de las gráficas y sus valores. Consulta la
+[guía de lectura y prueba local](docs/E4/guia-tablero.md).

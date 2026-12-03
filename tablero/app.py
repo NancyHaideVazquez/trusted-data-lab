@@ -14,7 +14,24 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
+from src.semaforo import (
+    IND_INFLACION,
+    IND_TIIE,
+    VENTANAS_HISTORIAL,
+    calcular_situacion,
+    cargar_pronosticos,
+    error_tipico,
+    preparar_pronostico,
+    serie_mensual,
+)
+from tablero.comparacion_vivienda import (
+    leer_matriz,
+    mostrar_comparacion,
+    mostrar_variables_pca,
+)
 from tablero.sello_tdl import medir_disponibilidad
+
+RUTA_MATRIZ_VIVIENDA = RAIZ / "data/reportes/e3_matriz.csv"
 
 RUTA_MAPA = RAIZ / "data/plata/municipios_colima_2026.gpkg"
 
@@ -27,6 +44,14 @@ RUTA_PCA_SCORES = RAIZ / "data/oro/e3_pca_scores.csv"
 RUTA_PCA_CARGAS = RAIZ / "data/oro/e3_pca_cargas.csv"
 
 RUTA_PCA_VARIANZA = RAIZ / "data/oro/e3_varianza_pca.csv"
+
+RUTA_PRONOSTICOS = (
+    RAIZ / "docs/E1/estadistica/pronosticos_finales_e1.csv"
+)
+
+RUTA_MODELOS = (
+    RAIZ / "docs/E1/estadistica/comparacion_general_modelos.csv"
+)
 
 RUTA_UNION = (
     RAIZ / "data/reportes/union_espacial_municipios_e2.csv"
@@ -41,20 +66,13 @@ st.set_page_config(
 st.title("Observatorio de Vivienda y Costos de Colima")
 
 st.caption(
-    "Trusted Data Lab | Entrega E3 | "
+    "Trusted Data Lab | Entrega E4 | "
     "Ingeniería de Datos, Estadística y Calidad"
 )
 
-st.markdown(
-    """
-    Este observatorio integra información económica nacional,
-    datos geoespaciales e indicadores censales de vivienda
-    de los diez municipios del estado de Colima, con énfasis
-    territorial en Colima y Villa de Álvarez.
-
-    Explora indicadores territoriales, tendencias económicas,
-    calidad de datos, trazabilidad y análisis multivariado.
-    """
+st.write(
+    "Compara la vivienda en los municipios de Colima y consulta "
+    "la evolución nacional de las tasas y la inflación."
 )
 
 
@@ -108,60 +126,40 @@ municipios["superficie_km2"] = (
 )
 
 
-st.info(
-    "Alcance de los datos: vivienda del Censo 2020, "
-    "Marco Geoestadístico 2026 e indicadores económicos "
-    "de cobertura nacional. Los indicadores censales "
-    "no representan mediciones actuales ni precios de vivienda."
-)
-
-
-# Indicadores generales
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Municipios", len(municipios))
-
-col2.metric(
-    "Registros económicos",
-    len(oro) if oro is not None else "No disponible",
-)
-
-col3.metric(
-    "Asignaciones espaciales",
-    int(union["asignacion_correcta"].sum()),
-)
-
-col4.metric(
-    "Asignaciones correctas",
-    f"{union['asignacion_correcta'].mean():.0%}",
-)
-
-st.divider()
-
-
 # Filtros territoriales
 
-st.sidebar.header("Filtros del observatorio")
+nombres = set(municipios["nomgeo"].dropna())
+foco = [nombre for nombre in ("Colima", "Villa de Álvarez") if nombre in nombres]
+opciones = ["Todos", *foco, *sorted(nombres.difference(foco))]
 
-st.sidebar.caption(
-    "Selecciona un municipio para explorar "
-    "sus características territoriales."
-)
+with st.sidebar:
+    st.header("Explora el observatorio")
+    if oro is not None and "fecha_ingesta_utc" in oro:
+        ingesta = pd.to_datetime(oro["fecha_ingesta_utc"], errors="coerce", utc=True).max()
+        if pd.notna(ingesta):
+            st.caption(f"Última ingesta económica: {ingesta:%d/%m/%Y} (UTC).")
 
-st.sidebar.info(
-    "El filtro municipal no modifica las "
-    "series económicas nacionales."
-)
+    st.subheader("Territorio")
+    municipio = st.selectbox(
+        "Seleccionar municipio",
+        opciones,
+        help="La TIIE y la inflación son series nacionales y no dependen del municipio.",
+    )
+    st.caption("Aplica al mapa y a los indicadores municipales de vivienda.")
 
-opciones = ["Todos"] + sorted(
-    municipios["nomgeo"].unique().tolist()
-)
+    with st.expander("¿Cómo usar el tablero?"):
+        st.markdown(
+            "1. Abre **Resumen** para orientarte.\n"
+            "2. Usa **Mapa territorial** para explorar los municipios.\n"
+            "3. Consulta **Indicadores económicos** para elegir una serie y un periodo."
+        )
 
-municipio = st.sidebar.selectbox(
-    "Seleccionar municipio",
-    opciones,
-)
+    with st.expander("Fuentes y alcance"):
+        st.write(
+            "Vivienda: Censo 2020 de INEGI. Límites municipales: Marco Geoestadístico 2026. "
+            "Inflación: INEGI. TIIE: Banco de México. Las series económicas son nacionales."
+        )
+        st.caption("Las cifras describen el territorio y el contexto económico.")
 
 if municipio == "Todos":
     mapa_datos = municipios.copy()
@@ -184,8 +182,17 @@ puntos["superficie_km2"] = puntos["cvegeo"].map(
 
 # Secciones del tablero
 
-tab_mapa, tab_economia, tab_calidad, tab_linaje, tab_pca, tab_sello = st.tabs(
+(
+    tab_resumen,
+    tab_mapa,
+    tab_economia,
+    tab_calidad,
+    tab_linaje,
+    tab_pca,
+    tab_sello,
+) = st.tabs(
     [
+        "Resumen",
         "Mapa territorial",
         "Indicadores económicos",
         "Calidad de datos",
@@ -197,6 +204,279 @@ tab_mapa, tab_economia, tab_calidad, tab_linaje, tab_pca, tab_sello = st.tabs(
 
 
 
+
+
+
+# RESUMEN PARA PERSONAS NO ESPECIALISTAS
+
+with tab_resumen:
+
+    st.subheader("Panorama de tasas e inflación en México")
+
+    st.caption(
+        "Referencia para informes inmobiliarios: TIIE de Banxico "
+        "e inflación de INEGI. Las cifras dan contexto sobre "
+        "las tasas y los precios generales en México."
+    )
+
+    with st.expander("Datos técnicos del proyecto"):
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("Municipios", len(municipios))
+        col2.metric("Registros económicos", len(oro) if oro is not None else "No disponible")
+        col3.metric("Asignaciones espaciales", int(union["asignacion_correcta"].sum()))
+        col4.metric("Asignaciones correctas", f"{union['asignacion_correcta'].mean():.0%}")
+
+    if oro is None:
+
+        st.warning(
+            "La capa Oro no está disponible localmente. "
+            "Debe generarse mediante el pipeline del proyecto."
+        )
+
+    else:
+
+        nombre_ventana = st.radio(
+            "Comparar la situación actual contra",
+            list(VENTANAS_HISTORIAL),
+            index=1,
+            horizontal=True,
+            help=(
+                "Define con qué periodo del pasado se compara la "
+                "tasa de hoy para decidir si está alta o baja."
+            ),
+        )
+
+        situacion = calcular_situacion(
+            oro,
+            VENTANAS_HISTORIAL[nombre_ventana],
+        )
+
+        if situacion.color == "gris":
+            st.info(situacion.resumen)
+
+        if situacion.color != "gris":
+            st.markdown(f"**Datos de referencia · {situacion.periodo}**")
+            st.write(
+                f"La TIIE fue de **{situacion.tiie:.2f} % anual** y la inflación acumulada "
+                f"de 12 meses fue de **{situacion.inflacion_anual:.2f} %**."
+            )
+            r1, r2, r3, r4 = st.columns(4)
+
+            r1.metric(
+                "TIIE del mes de referencia",
+                f"{situacion.tiie:.2f} %",
+            )
+            r1.caption(
+                "Tasa de referencia nacional, expresada como porcentaje anual."
+            )
+
+            r2.metric(
+                "Inflación de los últimos 12 meses",
+                f"{situacion.inflacion_anual:.2f} %",
+            )
+            r2.caption("Cuánto subieron los precios en un año.")
+
+            r3.metric(
+                "Tasa real aproximada",
+                f"{situacion.tasa_real:.2f} %",
+            )
+            r3.caption(
+                "TIIE menos inflación: el costo del dinero "
+                "después de descontar el alza de precios."
+            )
+
+            r4.metric(
+                "Posición frente al pasado",
+                f"{situacion.percentil:.0f} de 100",
+            )
+            r4.caption(
+                f"Comparación: {nombre_ventana.lower()}. "
+                "Con 10 de 100, la tasa de hoy es de las más "
+                "bajas del periodo; con 90, de las más altas."
+            )
+
+            with st.expander("Cómo se hizo la comparación histórica"):
+                st.caption(f"Lectura del equipo: {situacion.titulo.lower()}.")
+                for motivo in situacion.motivos:
+                    st.markdown(f"- {motivo}")
+
+                st.caption(
+                    "Cada señal suma o resta un punto: tasa real, "
+                    "posición frente al pasado y tendencia de seis "
+                    "meses. Con dos o más puntos sale verde; con "
+                    "menos dos puntos o menos, rojo; en otro caso, "
+                    "amarillo. "
+                    "Los umbrales son criterios del equipo y pueden "
+                    "ajustarse en src/semaforo.py."
+                )
+
+            st.caption(
+                f"Datos de {situacion.periodo}. Solo se usan meses "
+                "calendario cerrados; los meses abiertos son "
+                "provisionales y no cuentan."
+            )
+
+        # Hacia dónde podría ir
+
+        with st.expander("Ver proyección y cómo leerla"):
+            st.subheader("Pronóstico de la TIIE nacional")
+            st.caption("Corte del modelo E1: octubre de 2026. La ventana histórica muestra datos disponibles en Oro.")
+
+            tiie_cerrada = serie_mensual(oro, IND_TIIE)
+            inflacion_cerrada = serie_mensual(oro, IND_INFLACION)
+
+            pronosticos = cargar_pronosticos(RUTA_PRONOSTICOS)
+
+            tabla_tiie, tiie_ajustada = (None, False)
+            tabla_inflacion = None
+
+            if not tiie_cerrada.empty:
+                tabla_tiie, tiie_ajustada = preparar_pronostico(
+                    pronosticos,
+                    "banxico",
+                    tiie_cerrada.index.max(),
+                )
+
+            if not inflacion_cerrada.empty:
+                tabla_inflacion, _ = preparar_pronostico(
+                    pronosticos,
+                    "inegi",
+                    inflacion_cerrada.index.max(),
+                )
+
+            if tabla_tiie is None:
+
+                st.info(
+                    "No hay un pronóstico vigente de la TIIE para los "
+                    "próximos meses. Debe regenerarse con "
+                    "src/pronostico_final.py."
+                )
+
+            else:
+
+                historia = tiie_cerrada.iloc[-36:]
+
+                figura_pronostico = go.Figure()
+
+                figura_pronostico.add_trace(
+                    go.Scatter(
+                        x=historia.index.to_timestamp(),
+                        y=historia.to_numpy(),
+                        mode="lines",
+                        name="TIIE observada",
+                        line={"color": "#0F6E8C", "width": 3},
+                    )
+                )
+
+                x_futuro = tabla_tiie["periodo"].dt.to_timestamp()
+
+                figura_pronostico.add_trace(
+                    go.Scatter(
+                        x=x_futuro,
+                        y=tabla_tiie["limite_superior_95"],
+                        mode="lines",
+                        line={"width": 0},
+                        showlegend=False,
+                        hoverinfo="skip",
+                    )
+                )
+
+                figura_pronostico.add_trace(
+                    go.Scatter(
+                        x=x_futuro,
+                        y=tabla_tiie["limite_inferior_95"],
+                        mode="lines",
+                        line={"width": 0},
+                        fill="tonexty",
+                        fillcolor="rgba(183, 121, 31, 0.18)",
+                        name="Intervalo del modelo (95 %)",
+                        hoverinfo="skip",
+                    )
+                )
+
+                figura_pronostico.add_trace(
+                    go.Scatter(
+                        x=x_futuro,
+                        y=tabla_tiie["pronostico"],
+                        mode="lines+markers",
+                        name="Pronóstico",
+                        line={
+                            "color": "#B7791F",
+                            "width": 3,
+                            "dash": "dash",
+                        },
+                    )
+                )
+
+                figura_pronostico.update_layout(
+                    height=380,
+                    margin={"l": 10, "r": 10, "t": 30, "b": 10},
+                    yaxis_title="TIIE (% anual)",
+                    xaxis_title=None,
+                    legend={
+                        "orientation": "h",
+                        "yanchor": "bottom",
+                        "y": 1.02,
+                    },
+                )
+
+                primero = tabla_tiie.iloc[0]
+                st.write(
+                    f"**Primer mes mostrado ({primero['periodo']}): {primero['pronostico']:.1f} % anual.** "
+                    f"El intervalo del modelo va de {primero['limite_inferior_95']:.1f} % "
+                    f"a {primero['limite_superior_95']:.1f} %."
+                )
+                st.caption("Línea azul: observado. Línea punteada: estimación. Banda: incertidumbre del modelo.")
+                st.plotly_chart(
+                    figura_pronostico,
+                    width="stretch",
+                    key="resumen_pronostico_tiie",
+                )
+
+                error = error_tipico(RUTA_MODELOS, "banxico_tiie")
+
+                if error is not None:
+                    st.caption(
+                        f"Error de la prueba histórica (RMSE): {error:.1f} puntos porcentuales. "
+                        "La banda muestra la incertidumbre estimada por el modelo."
+                    )
+
+                if tiie_ajustada:
+                    st.caption(
+                        "Ajuste visual: los límites inferiores negativos calculados por el "
+                        "modelo se muestran en cero. El CSV de E1 conserva los valores originales."
+                    )
+
+            if tabla_inflacion is not None:
+
+                st.markdown(
+                    "Para la inflación mensual, el modelo espera valores "
+                    f"alrededor de **{tabla_inflacion['pronostico'].mean():.2f} %** "
+                    "al mes (rango probable de "
+                    f"{tabla_inflacion['limite_inferior_95'].min():.2f} % "
+                    f"a {tabla_inflacion['limite_superior_95'].max():.2f} %)."
+                )
+
+            st.caption(
+                "Los pronósticos se calcularon en la entrega E1 y no se "
+                "actualizan solos. Los datos pasados no garantizan el "
+                "futuro."
+            )
+
+        with st.expander("Glosario rápido"):
+            st.markdown(
+                "- **TIIE a 28 días:** tasa de referencia de los "
+                "bancos en México; muchos créditos se calculan a "
+                "partir de ella.\n"
+                "- **Inflación:** aumento general de los precios.\n"
+                "- **Tasa real:** lo que de verdad cuesta el dinero "
+                "después de restar la inflación.\n"
+                "- **Rango probable:** zona en la que el modelo "
+                "espera que caiga el valor la mayoría de las veces; "
+                "no es un límite seguro.\n"
+                "- **Meses cerrados:** meses calendario ya terminados; "
+                "los datos del mes en curso pueden cambiar."
+            )
 
 
 
@@ -217,6 +497,7 @@ with tab_sello:
     )
 
     st.subheader("Evaluaci\u00f3n del Sello TDL")
+    st.caption("Aquí puedes consultar qué criterios tienen evidencia y cuáles siguen pendientes.")
     st.warning("Solicitud pendiente")
 
     st.caption(
@@ -382,7 +663,16 @@ with tab_sello:
 
 # MAPA TERRITORIAL
 
+matriz_comparacion = None
 with tab_mapa:
+    try:
+        matriz_comparacion = leer_matriz(RUTA_MATRIZ_VIVIENDA)
+    except (OSError, ValueError) as error:
+        st.warning(f"No se pudo crear la ficha comparativa: {error}")
+    else:
+        mostrar_comparacion(
+            matriz_comparacion, municipios, RUTA_MATRIZ_VIVIENDA.relative_to(RAIZ)
+        )
 
     st.subheader("Marco Geoestadístico de Colima")
 
@@ -617,7 +907,7 @@ with tab_mapa:
 # VIVIENDA MUNICIPAL - CENSO 2020
 
 with tab_mapa:
-    st.subheader("Vivienda por municipio - Censo 2020")
+    st.subheader("Vivienda por municipio · Censo 2020")
 
     st.caption(
         "Datos municipales oficiales del Censo de Poblacion "
@@ -648,6 +938,19 @@ with tab_mapa:
         datos_vivienda = vivienda[
             ["cvegeo", "municipio", columna]
         ].sort_values(columna, ascending=False)
+
+        valor_municipal = datos_vivienda.loc[datos_vivienda["municipio"] == municipio, columna]
+        if municipio != "Todos" and not valor_municipal.empty and pd.notna(valor_municipal.iloc[0]):
+            st.write(f"**{municipio} · {indicador_vivienda}: {valor_municipal.iloc[0]:,.0f}.**")
+        st.caption(
+            "Las barras comparan el número de viviendas de cada municipio en 2020. "
+            "Un municipio más grande puede tener un conteo mayor por su tamaño."
+        )
+        with st.expander("¿Cómo leer la comparación de vivienda?"):
+            st.write(
+                "El eje horizontal indica el municipio y el vertical el número de viviendas "
+                "para el indicador elegido. El mapa muestra la selección territorial."
+            )
 
         st.bar_chart(
             datos_vivienda,
@@ -861,13 +1164,13 @@ with tab_economia:
 
             st.caption(
                 "El cierre calendario no certifica que la cobertura "
-                "de datos del mes est? completa."
+                "de datos del mes está completa."
             )
         else:
             st.info(
-                "Esta versi?n de Oro todav?a no incluye el indicador "
+                "Esta versión de Oro todavía no incluye el indicador "
                 "de cierre calendario. No es posible identificar "
-                "autom?ticamente los periodos provisionales."
+                "automáticamente los periodos provisionales."
             )
 
         if datos.empty:
@@ -896,62 +1199,76 @@ with tab_economia:
                         ultimo["valor"] - anterior["valor"]
                     )
 
-            c1, c2, c3 = st.columns(3)
+            with st.expander("Ver cifras del periodo"):
+                c1, c2, c3 = st.columns(3)
 
-            c1.metric(
-                "Observaciones",
-                len(datos),
-            )
+                c1.metric(
+                    "Observaciones",
+                    len(datos),
+                )
 
-            c2.metric(
-                "Promedio del periodo",
-                f"{datos['valor'].mean():.2f} %",
-            )
+                c2.metric(
+                    "Promedio del periodo",
+                    f"{datos['valor'].mean():.2f} %",
+                )
 
-            c3.metric(
-                "Último valor seleccionado",
-                f"{ultimo['valor']:.2f} %",
-            )
+                c3.metric(
+                    "Último valor seleccionado",
+                    f"{ultimo['valor']:.2f} %",
+                )
 
-            c4, c5, c6 = st.columns(3)
+                c4, c5, c6 = st.columns(3)
 
-            c4.metric(
-                "Valor máximo",
-                f"{maximo['valor']:.2f} %",
-            )
+                c4.metric(
+                    "Valor máximo",
+                    f"{maximo['valor']:.2f} %",
+                )
 
-            c4.caption(
-                maximo["periodo"].strftime("%Y-%m")
-            )
+                c4.caption(
+                    maximo["periodo"].strftime("%Y-%m")
+                )
 
-            c5.metric(
-                "Valor mínimo",
-                f"{minimo['valor']:.2f} %",
-            )
+                c5.metric(
+                    "Valor mínimo",
+                    f"{minimo['valor']:.2f} %",
+                )
 
-            c5.caption(
-                minimo["periodo"].strftime("%Y-%m")
-            )
+                c5.caption(
+                    minimo["periodo"].strftime("%Y-%m")
+                )
 
-            c6.metric(
-                "Cambio mensual",
-                f"{cambio:+.2f} pp"
-                if cambio is not None
-                else "No disponible",
-            )
+                c6.metric(
+                    "Cambio mensual",
+                    f"{cambio:+.2f} pp"
+                    if cambio is not None
+                    else "No disponible",
+                )
 
-            c6.caption(
-                "Respecto al mes anterior seleccionado"
-            )
+                c6.caption(
+                    "Respecto al mes anterior seleccionado"
+                )
 
-            st.caption(
-                f"Unidad: {ultimo['unidad']} | "
-                f"Cobertura: {ultimo['cobertura']} | "
-                "pp = puntos porcentuales."
-            )
+                st.caption(
+                    f"Unidad: {ultimo['unidad']} | "
+                    f"Cobertura: {ultimo['cobertura']} | "
+                    "pp = puntos porcentuales."
+                )
 
 
             st.subheader("Evolución histórica y tendencia")
+            if cambio is None:
+                st.write(f"**Último dato de la selección ({ultimo['periodo']:%Y-%m}): {ultimo['valor']:.2f} %.**")
+            else:
+                st.write(
+                    f"**La tasa pasó de {anterior['valor']:.2f} % en {anterior['periodo']:%Y-%m} "
+                    f"a {ultimo['valor']:.2f} % en {ultimo['periodo']:%Y-%m} "
+                    f"({cambio:+.2f} puntos porcentuales).**"
+                )
+            with st.expander("¿Cómo leer la serie y el promedio móvil?"):
+                st.write(
+                    "La serie muestra el valor de cada mes. El promedio móvil suaviza las "
+                    "fluctuaciones con observaciones del pasado para facilitar la lectura de la tendencia."
+                )
 
             ventana = st.selectbox(
                 "Periodo del promedio móvil",
@@ -1027,11 +1344,24 @@ with tab_economia:
                 )
 
 
-            st.plotly_chart(
-                grafica,
-                width="stretch",
-                key="evolucion_historica",
-            )
+            grafica_economica, lectura_economica = st.columns([3, 2], gap="large")
+            grafica_economica.plotly_chart(grafica, width="stretch", key="evolucion_historica")
+            with lectura_economica:
+                st.markdown("**Qué muestra la selección**")
+                st.metric(f"Último dato · {ultimo['periodo']:%Y-%m}", f"{ultimo['valor']:.2f} %")
+                if cambio is not None:
+                    st.write(
+                        f"Pasó de **{anterior['valor']:.2f} %** a **{ultimo['valor']:.2f} %** "
+                        f"entre los dos últimos meses seleccionados."
+                    )
+                st.caption(
+                    f"Cobertura nacional · {ultimo['unidad']}. "
+                    + ("Fuente: Banco de México." if str(ultimo["serie_id"]) == "SF43783" else "Fuente: INEGI.")
+                )
+                st.write(
+                    "Úsalo para explicar el contexto de tasas y precios generales "
+                    "en un informe inmobiliario."
+                )
 
             st.caption(
                 "La línea azul muestra los valores originales. "
@@ -1072,6 +1402,7 @@ with tab_economia:
             st.divider()
 
             st.subheader("Comparación económica anual")
+            st.caption("Cada barra resume los meses disponibles de un año. El color distingue los años parciales.")
 
             anual = (
                 datos.assign(
@@ -1137,36 +1468,26 @@ with tab_economia:
                 key="comparacion_anual",
             )
 
-            mayor = anual.loc[
-                anual["promedio"].idxmax()
-            ]
-
-            menor = anual.loc[
-                anual["promedio"].idxmin()
-            ]
-
-            st.info(
-                f"El año {mayor['anio']} presenta el mayor "
-                f"promedio observado: "
-                f"{mayor['promedio']:.2f} %, "
-                f"con {mayor['meses']} meses disponibles. "
-                f"El menor corresponde a {menor['anio']}, "
-                f"con {menor['promedio']:.2f} % "
-                f"y {menor['meses']} meses disponibles."
+            completos = anual.loc[anual["meses"] == 12]
+            comparables = completos if not completos.empty else anual
+            mayor = comparables.loc[comparables["promedio"].idxmax()]
+            menor = comparables.loc[comparables["promedio"].idxmin()]
+            alcance = "Entre los años con 12 meses" if not completos.empty else "Entre los años parciales"
+            st.write(
+                f"**{alcance}**, el promedio más alto fue el de **{mayor['anio']} "
+                f"({mayor['promedio']:.2f} %)** y el más bajo el de **{menor['anio']} "
+                f"({menor['promedio']:.2f} %)**."
             )
-
             st.caption(
-                "Las barras azules contienen 12 observaciones "
-                "mensuales y las naranjas corresponden a años "
-                "parciales. Los promedios no representan "
-                "inflación anual acumulada. El último mes "
-                "capturado también puede estar incompleto."
+                "Cada barra es el promedio de los meses disponibles del indicador. "
+                "Azul: 12 meses. Naranja: año parcial. "
+                "Para inflación, este promedio describe el ritmo mensual típico del año."
             )
-
 
             st.divider()
 
             st.subheader("Variaciones mensuales")
+            st.caption("Una barra positiva indica que la tasa subió respecto al mes anterior. Una negativa indica que bajó.")
 
             variaciones = (
                 serie.diff()
@@ -1259,27 +1580,20 @@ with tab_economia:
                     variaciones["variacion"].abs().idxmax()
                 ]
 
-                st.info(
-                    "El mayor cambio mensual en magnitud "
-                    "se presentó en "
-                    f"{mayor_cambio['periodo']:%Y-%m}, "
-                    "con una variación de "
-                    f"{mayor_cambio['variacion']:+.2f} "
-                    "puntos porcentuales."
+                st.write(
+                    f"**El mayor movimiento ocurrió en {mayor_cambio['periodo']:%Y-%m}: "
+                    f"{mayor_cambio['variacion']:+.2f} puntos porcentuales.** "
+                    "Sirve para ubicar cuándo cambió más la tasa entre dos meses consecutivos."
                 )
-
                 st.caption(
-                    "Cada barra representa la diferencia "
-                    "respecto al mes anterior. "
-                    "Verde indica aumento y rojo disminución. "
-                    "Los colores no implican que el cambio "
-                    "sea favorable o desfavorable."
+                    "El cero significa que la tasa se mantuvo. Las barras verdes muestran "
+                    "aumentos de la tasa y las rojas, disminuciones."
                 )
-
 
             st.divider()
 
             st.subheader("Mapa de calor histórico")
+            st.caption("Cada celda es un mes. La escala de color permite ubicar valores altos y bajos.")
 
             meses = [
                 "Ene", "Feb", "Mar", "Abr",
@@ -1350,27 +1664,20 @@ with tab_economia:
                 key="mapa_calor_historico",
             )
 
-            st.info(
-                "El valor más alto del periodo corresponde a "
-                f"{maximo['periodo']:%Y-%m}, "
-                f"con {maximo['valor']:.2f} %. "
-                "El valor más bajo corresponde a "
-                f"{minimo['periodo']:%Y-%m}, "
-                f"con {minimo['valor']:.2f} %."
+            st.write(
+                f"**El valor más alto fue {maximo['valor']:.2f} % en {maximo['periodo']:%Y-%m} "
+                f"y el más bajo fue {minimo['valor']:.2f} % en {minimo['periodo']:%Y-%m}.**"
             )
-
             st.caption(
-                "Los colores oscuros representan valores "
-                "más bajos y los claros valores más altos. "
-                "Las celdas vacías indican meses sin datos "
-                "dentro del periodo seleccionado. "
-                "No representan valores iguales a cero."
+                "Lee una fila para recorrer un año o una columna para comparar el mismo mes "
+                "entre años. Usa la escala lateral para interpretar los colores. "
+                "Las celdas vacías indican meses sin dato en la selección."
             )
-
 
             st.divider()
 
             st.subheader("Relación entre inflación y TIIE")
+            st.caption("Cada punto representa un mes con ambos datos. La correlación describe cómo variaron juntos.")
 
             st.caption(
                 "Comparación de los indicadores nacionales "
@@ -1482,7 +1789,7 @@ with tab_economia:
                     },
                     labels={
                         "inflacion": (
-                            "Inflación mensual de servicios (%)"
+                            "Inflación mensual (%)"
                         ),
                         "tiie": (
                             "TIIE a 28 días (% anual)"
@@ -1508,21 +1815,17 @@ with tab_economia:
                     key="correlacion_economica",
                 )
 
-                st.info(
-                    f"Se observa una relación "
-                    f"{direccion_corr}, con un coeficiente "
-                    f"de Pearson de {correlacion:.3f}, "
-                    f"a partir de {len(relacionados)} "
-                    "meses coincidentes."
-                )
-
+                if magnitud < 0.30:
+                    lectura_corr = "La gráfica muestra poca asociación lineal entre ambas tasas."
+                elif correlacion > 0:
+                    lectura_corr = "Los meses con mayor inflación tendieron a coincidir con una TIIE más alta."
+                else:
+                    lectura_corr = "Los meses con mayor inflación tendieron a coincidir con una TIIE más baja."
+                st.write(f"**{lectura_corr}** Pearson: {correlacion:.3f}, con {len(relacionados)} meses en común.")
                 st.caption(
-                    "Cada punto representa un mes. "
-                    "La escala de colores identifica el año. "
-                    "La clasificación de intensidad es "
-                    "orientativa. Correlación no implica "
-                    "causalidad. Las tendencias temporales "
-                    "pueden influir en el resultado."
+                    "Cada punto es un mes: inflación en horizontal y TIIE en vertical. "
+                    "El color marca el año. La cifra mide asociación y puede estar influida "
+                    "por las tendencias de las series."
                 )
 
                 st.caption(
@@ -1708,6 +2011,7 @@ with tab_calidad:
     st.divider()
 
     st.subheader("Calidad de datos económicos — ISO 25012")
+    st.caption("Los indicadores de calidad ayudan a revisar qué tan completos y consistentes son los datos publicados.")
 
     ruta_metricas = RAIZ / "data/reportes/metricas_iso25012_e2.csv"
 
@@ -2187,6 +2491,7 @@ with tab_calidad:
 with tab_linaje:
 
     st.subheader("Arquitectura y flujo de los datos")
+    st.caption("Lee el diagrama de izquierda a derecha para seguir cada fuente hasta el tablero.")
 
     st.markdown(
         "El observatorio conserva la procedencia de los datos "
@@ -2412,200 +2717,215 @@ with tab_linaje:
 # ANÁLISIS MULTIVARIADO E3
 
 with tab_pca:
-    st.subheader("Análisis de Componentes Principales (PCA)")
+    if matriz_comparacion is not None:
+        mostrar_variables_pca(matriz_comparacion)
 
-    st.markdown(
-        "Esta sección presentará los resultados del análisis "
-        "multivariado de los municipios de Colima."
-    )
+    with st.expander("Ver análisis estadístico"):
+        st.subheader("Análisis de Componentes Principales (PCA)")
 
-    rutas_pca = {
-        "Puntuaciones": RUTA_PCA_SCORES,
-        "Cargas": RUTA_PCA_CARGAS,
-        "Varianza explicada": RUTA_PCA_VARIANZA,
-    }
-
-    faltantes = [
-        nombre
-        for nombre, ruta in rutas_pca.items()
-        if not ruta.is_file()
-    ]
-
-    if faltantes:
-        st.info(
-            "Los resultados del PCA aún no están disponibles. "
-            "Esta sección se actualizará cuando se incorporen "
-            "los archivos del análisis estadístico."
+        st.markdown(
+            "El PCA resume varias características de vivienda para comparar los perfiles municipales."
         )
 
-    else:
-        try:
-            scores = pd.read_csv(RUTA_PCA_SCORES)
-            cargas = pd.read_csv(RUTA_PCA_CARGAS)
-            varianza = pd.read_csv(RUTA_PCA_VARIANZA)
+        rutas_pca = {
+            "Puntuaciones": RUTA_PCA_SCORES,
+            "Cargas": RUTA_PCA_CARGAS,
+            "Varianza explicada": RUTA_PCA_VARIANZA,
+        }
 
-        except (OSError, ValueError, pd.errors.ParserError) as error:
-            st.error(f"No fue posible cargar los resultados PCA: {error}")
+        faltantes = [
+            nombre
+            for nombre, ruta in rutas_pca.items()
+            if not ruta.is_file()
+        ]
+
+        if faltantes:
+            st.info(
+                "Los resultados del PCA aún no están disponibles. "
+                "Esta sección se actualizará cuando se incorporen "
+                "los archivos del análisis estadístico."
+            )
 
         else:
-            st.success("Resultados PCA cargados correctamente.")
+            try:
+                scores = pd.read_csv(RUTA_PCA_SCORES)
+                cargas = pd.read_csv(RUTA_PCA_CARGAS)
+                varianza = pd.read_csv(RUTA_PCA_VARIANZA)
 
-
-            # Visualizacion e interpretacion de PCA - E3
-            columnas_scores = {"municipio", "PC1", "PC2"}
-            columnas_varianza = {
-                "componente",
-                "varianza_explicada_pct",
-                "varianza_acumulada_pct",
-            }
-
-            if (
-                columnas_scores.issubset(scores.columns)
-                and columnas_varianza.issubset(varianza.columns)
-            ):
-                componentes = varianza.set_index("componente")
-                pc1_pct = float(
-                    componentes.loc["PC1", "varianza_explicada_pct"]
-                )
-                pc2_pct = float(
-                    componentes.loc["PC2", "varianza_explicada_pct"]
-                )
-                acumulada_pct = float(
-                    componentes.loc["PC2", "varianza_acumulada_pct"]
-                )
-
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Varianza PC1", f"{pc1_pct:.2f} %")
-                c2.metric("Varianza PC2", f"{pc2_pct:.2f} %")
-                c3.metric(
-                    "Varianza acumulada PC1 + PC2",
-                    f"{acumulada_pct:.2f} %",
-                )
-
-                st.subheader("Distribuci\u00f3n municipal: PC1 y PC2")
-
-                figura_scores = px.scatter(
-                    scores,
-                    x="PC1",
-                    y="PC2",
-                    text="municipio",
-                    hover_name="municipio",
-                    hover_data={"cvegeo": True},
-                    labels={
-                        "PC1": f"PC1 ({pc1_pct:.2f} %)",
-                        "PC2": f"PC2 ({pc2_pct:.2f} %)",
-                    },
-                    title="Posici\u00f3n de los municipios en el PCA",
-                )
-                figura_scores.update_traces(
-                    textposition="top center",
-                    marker={"size": 12},
-                )
-                figura_scores.add_hline(
-                    y=0,
-                    line_dash="dash",
-                    line_color="gray",
-                )
-                figura_scores.add_vline(
-                    x=0,
-                    line_dash="dash",
-                    line_color="gray",
-                )
-                figura_scores.update_layout(
-                    height=600,
-                    margin={"l": 30, "r": 30, "t": 60, "b": 30},
-                )
-
-                st.plotly_chart(
-                    figura_scores,
-                    width="stretch",
-                    key="pca_municipios_pc1_pc2",
-                )
-
-                st.caption(
-                    "Cada punto representa un municipio de Colima. "
-                    "La cercan\u00eda refleja similitud relativa en "
-                    "los dos componentes representados; no implica "
-                    "una agrupaci\u00f3n estad\u00edstica formal."
-                )
-
-                st.subheader("Interpretaci\u00f3n de componentes")
-
-                st.markdown(
-                    "**PC1 - Condiciones generales de vivienda:** "
-                    "se relaciona positivamente con agua, drenaje, "
-                    "electricidad, lavadora e internet, y "
-                    "negativamente con ocupantes por cuarto. "
-                    "Resume un contraste de condiciones de vivienda."
-                )
-
-                st.markdown(
-                    "**PC2 - Diferencias entre perfiles de vivienda:** "
-                    "contrasta principalmente lavadora e internet "
-                    "con drenaje, electricidad, agua y ocupantes "
-                    "por cuarto, de acuerdo con las cargas obtenidas."
-                )
-
-                st.info(
-                    "Colima y Villa de \u00c1lvarez presentan "
-                    "posiciones relativamente cercanas. "
-                    "Minatitl\u00e1n y Tecom\u00e1n muestran "
-                    "posiciones diferenciadas en el plano. "
-                    "Son observaciones exploratorias, no grupos "
-                    "confirmados mediante clustering."
-                )
-
-                st.caption(
-                    "Interpretaciones basadas en las cargas PCA "
-                    "del Censo 2020. El signo de los componentes "
-                    "es convencional y no representa causalidad."
-                )
-
-                st.subheader("Varianza explicada por componente")
-
-                figura_varianza = px.bar(
-                    varianza,
-                    x="componente",
-                    y="varianza_explicada_pct",
-                    text="varianza_explicada_pct",
-                    labels={
-                        "componente": "Componente",
-                        "varianza_explicada_pct": "Varianza explicada (%)",
-                    },
-                )
-                figura_varianza.update_traces(
-                    texttemplate="%{y:.2f} %",
-                    textposition="outside",
-                )
-                figura_varianza.update_layout(
-                    yaxis_range=[0, 85],
-                    height=400,
-                )
-
-                st.plotly_chart(
-                    figura_varianza,
-                    width="stretch",
-                    key="pca_varianza_componentes",
-                )
+            except (OSError, ValueError, pd.errors.ParserError) as error:
+                st.error(f"No fue posible cargar los resultados PCA: {error}")
 
             else:
-                st.warning(
-                    "Las salidas PCA no contienen todas las "
-                    "columnas necesarias para las visualizaciones."
-                )
+                st.success("Resultados PCA cargados correctamente.")
 
-            st.subheader("Puntuaciones municipales")
-            st.dataframe(scores, hide_index=True)
 
-            st.subheader("Cargas de las variables")
-            st.dataframe(cargas, hide_index=True)
+                # Visualizacion e interpretacion de PCA - E3
+                columnas_scores = {"municipio", "PC1", "PC2"}
+                columnas_varianza = {
+                    "componente",
+                    "varianza_explicada_pct",
+                    "varianza_acumulada_pct",
+                }
 
-            st.subheader("Varianza explicada")
-            st.dataframe(varianza, hide_index=True)
+                if (
+                    columnas_scores.issubset(scores.columns)
+                    and columnas_varianza.issubset(varianza.columns)
+                ):
+                    componentes = varianza.set_index("componente")
+                    pc1_pct = float(
+                        componentes.loc["PC1", "varianza_explicada_pct"]
+                    )
+                    pc2_pct = float(
+                        componentes.loc["PC2", "varianza_explicada_pct"]
+                    )
+                    acumulada_pct = float(
+                        componentes.loc["PC2", "varianza_acumulada_pct"]
+                    )
+
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Varianza PC1", f"{pc1_pct:.2f} %")
+                    c2.metric("Varianza PC2", f"{pc2_pct:.2f} %")
+                    c3.metric(
+                        "Varianza acumulada PC1 + PC2",
+                        f"{acumulada_pct:.2f} %",
+                    )
+
+                    st.subheader("Distribuci\u00f3n municipal: PC1 y PC2")
+
+                    st.write(
+                        f"**Dos componentes resumen el {acumulada_pct:.2f} % de la variación "
+                        "de los indicadores analizados.** Los municipios que aparecen cerca "
+                        "tienen perfiles parecidos en estos dos componentes."
+                    )
+                    with st.expander("¿Cómo leer el mapa de puntos?"):
+                        st.write(
+                            "Cada punto representa un municipio. Los ejes resumen combinaciones "
+                            "de variables del Censo 2020. La tabla de cargas muestra qué peso "
+                            "tiene cada variable."
+                        )
+
+                    figura_scores = px.scatter(
+                        scores,
+                        x="PC1",
+                        y="PC2",
+                        text="municipio",
+                        hover_name="municipio",
+                        hover_data={"cvegeo": True},
+                        labels={
+                            "PC1": f"PC1 ({pc1_pct:.2f} %)",
+                            "PC2": f"PC2 ({pc2_pct:.2f} %)",
+                        },
+                        title="Posici\u00f3n de los municipios en el PCA",
+                    )
+                    figura_scores.update_traces(
+                        textposition="top center",
+                        marker={"size": 12},
+                    )
+                    figura_scores.add_hline(
+                        y=0,
+                        line_dash="dash",
+                        line_color="gray",
+                    )
+                    figura_scores.add_vline(
+                        x=0,
+                        line_dash="dash",
+                        line_color="gray",
+                    )
+                    figura_scores.update_layout(
+                        height=600,
+                        margin={"l": 30, "r": 30, "t": 60, "b": 30},
+                    )
+
+                    st.plotly_chart(
+                        figura_scores,
+                        width="stretch",
+                        key="pca_municipios_pc1_pc2",
+                    )
+
+                    st.caption(
+                        "Cada punto representa un municipio de Colima. "
+                        "La cercan\u00eda refleja similitud relativa en "
+                        "los dos componentes representados; no implica "
+                        "una agrupaci\u00f3n estad\u00edstica formal."
+                    )
+
+                    st.subheader("Interpretaci\u00f3n de componentes")
+
+                    st.markdown(
+                        "**PC1 - Condiciones generales de vivienda:** "
+                        "se relaciona positivamente con agua, drenaje, "
+                        "electricidad, lavadora e internet, y "
+                        "negativamente con ocupantes por cuarto. "
+                        "Resume un contraste de condiciones de vivienda."
+                    )
+
+                    st.markdown(
+                        "**PC2 - Diferencias entre perfiles de vivienda:** "
+                        "contrasta principalmente lavadora e internet "
+                        "con drenaje, electricidad, agua y ocupantes "
+                        "por cuarto, de acuerdo con las cargas obtenidas."
+                    )
+
+                    st.info(
+                        "Colima y Villa de \u00c1lvarez presentan "
+                        "posiciones relativamente cercanas. "
+                        "Minatitl\u00e1n y Tecom\u00e1n muestran "
+                        "posiciones diferenciadas en el plano. "
+                        "Son observaciones exploratorias, no grupos "
+                        "confirmados mediante clustering."
+                    )
+
+                    st.caption(
+                        "Interpretaciones basadas en las cargas PCA "
+                        "del Censo 2020. El signo de los componentes "
+                        "es convencional y no representa causalidad."
+                    )
+
+                    st.subheader("Varianza explicada por componente")
+
+                    figura_varianza = px.bar(
+                        varianza,
+                        x="componente",
+                        y="varianza_explicada_pct",
+                        text="varianza_explicada_pct",
+                        labels={
+                            "componente": "Componente",
+                            "varianza_explicada_pct": "Varianza explicada (%)",
+                        },
+                    )
+                    figura_varianza.update_traces(
+                        texttemplate="%{y:.2f} %",
+                        textposition="outside",
+                    )
+                    figura_varianza.update_layout(
+                        yaxis_range=[0, 85],
+                        height=400,
+                    )
+
+                    st.plotly_chart(
+                        figura_varianza,
+                        width="stretch",
+                        key="pca_varianza_componentes",
+                    )
+
+                else:
+                    st.warning(
+                        "Las salidas PCA no contienen todas las "
+                        "columnas necesarias para las visualizaciones."
+                    )
+
+                st.subheader("Puntuaciones municipales")
+                st.dataframe(scores, hide_index=True)
+
+                st.subheader("Cargas de las variables")
+                st.dataframe(cargas, hide_index=True)
+
+                st.subheader("Varianza explicada")
+                st.dataframe(varianza, hide_index=True)
 
 st.divider()
 
 st.caption(
     "Trusted Data Lab | Observatorio de Vivienda "
-    "y Costos de Colima | E3"
+    "y Costos de Colima | E4"
 )
