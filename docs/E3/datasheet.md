@@ -159,3 +159,79 @@ Se recomienda identificar cada nueva publicación mediante fecha, versión y che
 ## 12. Descargo de responsabilidad
 
 TRUSTED DATA LAB es un proyecto académico independiente. No constituye una publicación oficial del INEGI ni del Banco de México, y ambas instituciones conservan los derechos y condiciones correspondientes a su información.
+
+## 13. Fundamentación técnica de las fuentes
+
+Actualización documental: 2 de diciembre de 2026.
+Sesiones 54 y 55 de Ingeniería de Datos.
+
+### 13.1. INEGI — Serie 910402
+
+- Justificación: fuente oficial que permite analizar
+  el comportamiento de la inflación mensual.
+- Formato de respuesta: JSON.
+- Frecuencia de actualización: mensual.
+- Autenticación: token de acceso a la API.
+- Cobertura: nacional.
+- Transformaciones: normalización de fechas,
+  conversión numérica y validación de registros.
+- Limitaciones: posibles revisiones históricas,
+  disponibilidad del servicio y ausencia de
+  precios inmobiliarios municipales.
+
+### 13.2. Banco de México — Serie SF43783
+
+- Justificación: fuente oficial para analizar el
+  contexto financiero mediante la TIIE a 28 días.
+- Formato de respuesta: JSON.
+- Frecuencia: diaria en días hábiles.
+- Autenticación: token de acceso a la API SIE.
+- Cobertura: nacional.
+- Transformaciones: exclusión de observaciones
+  no numéricas, normalización de fechas y
+  cálculo de promedios mensuales.
+- Limitaciones: pérdida de variabilidad diaria
+  al realizar la agregación mensual y dependencia
+  de la disponibilidad del servicio.
+
+### 13.3. Límites de acceso y ética
+
+La extracción se realiza mediante APIs oficiales,
+sin utilizar técnicas de scraping para evadir
+restricciones de acceso.
+
+Se respetan los términos de reutilización de
+cada institución, descritos en el apartado 10.
+
+El archivo robots.txt se considera cuando
+corresponde al acceso automatizado de páginas web.
+Las consultas mediante APIs se rigen por sus
+propias condiciones de servicio.
+
+Los límites numéricos de solicitudes quedan
+pendientes de confirmación documental.
+
+Ante restricciones de acceso o indisponibilidad,
+se utilizarán las capturas históricas de Bronce.
+
+### 13.4. Seguridad y tratamiento de PII
+
+El dataset publicado no contiene campos de
+identificación personal.
+
+No se requiere aplicar hashing o enmascaramiento
+a los indicadores económicos publicados.
+
+Las entrevistas, datos de contacto y credenciales
+de acceso quedan excluidos del dataset.
+
+### 13.5. Limitaciones territoriales
+
+El análisis territorial complementario utiliza
+información del Censo 2020, cuya antigüedad
+limita la representación de las condiciones
+actuales de vivienda.
+
+Los indicadores económicos nacionales no
+representan precios de viviendas ni rentas
+específicas de Colima o Villa de Álvarez.
