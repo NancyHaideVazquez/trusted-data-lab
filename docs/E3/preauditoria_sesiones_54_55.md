@@ -42,6 +42,20 @@ El 29 de noviembre de 2026 se realizó una auditoría cruzada por parte del equi
 
 ## 5. Pendientes
 
-Confirmar los límites de solicitudes de las APIs, comprobar el plan de contingencia y acreditar la reproducción independiente de E3.
+Confirmar los límites de solicitudes de las APIs, verificar el despliegue público y acreditar la reproducción independiente de E3. La prueba local de contingencia está documentada.
 
-Este documento constituye un seguimiento interno de la auditoría del 29 de noviembre. La nueva revisión cruzada solicitada para el 2 de diciembre queda pendiente de confirmación por el equipo auditor.
+Este documento constituye un seguimiento interno de la auditoría del 29 de noviembre. La revisión cruzada del 2 de diciembre se registra en el apartado siguiente.
+
+## 6. Preauditoría express recibida el 2 de diciembre
+
+Antojo Colima revisó el commit [e6b7137](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/e6b71378663f15d852fcc9712609099d89d2110e).
+Verificó 564 filas y ocho columnas en la publicación E3, sin vacíos ni
+claves duplicadas, con el checksum documentado. Recalculó los promedios
+de optimización y verificó las ejecuciones públicas de Actions.
+
+| Observación | Atención y estado |
+|---|---|
+| Completar fuentes especializadas y aclarar límites y licencia | La [ficha técnica](datasheet.md#136-fuentes-especializadas-del-análisis-territorial) enlaza las fuentes territoriales y distingue las pausas internas de las cuotas oficiales aún sin confirmar. La redistribución de respuestas completas de SIE sigue en revisión. |
+| Registrar versiones, fallos y calidad de la medición | La [metodología](optimizacion.md) vincula las versiones de código y explica el nuevo registro por réplica. El CSV histórico se conserva como evidencia del experimento original. |
+| Verificar la salida y documentar contingencia | La [captura #72](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46863426317) acredita el pipeline y su publicación. El [Plan B](plan_contingencia.md) documenta el procedimiento local. La actualización del despliegue público requiere evidencia directa. |
+| Enlazar commits y actualizar el cierre | La [relatoría](../relatoria-E3.md) contiene enlaces directos y el [cierre](cierre_auditoria.md) registra la corrida posterior a la auditoría. |

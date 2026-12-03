@@ -343,3 +343,14 @@ Los PR #20, #21 y #22 integraron las correcciones de auditoría, el trabajo esta
 La ejecución de captura #70 fue exitosa, pero su commit `8a89d91` precede a las correcciones de auditoría; no acredita por sí sola la publicación automática del pipeline corregido.
 
 No se declara el cierre independiente de todos los hallazgos ni la acreditación del Sello TDL. El estado general permanece como **Solicitud pendiente**. La revisión del equipo auditor externo sobre E3 y el enlace público del tablero aún no se han confirmado.
+
+## Seguimiento posterior a la captura #72
+
+La [corrida #72](https://github.com/NancyHaideVazquez/trusted-data-lab/actions/runs/46863426317)
+del 2 de diciembre terminó correctamente y el
+[commit e6b7137](https://github.com/NancyHaideVazquez/trusted-data-lab/commit/e6b71378663f15d852fcc9712609099d89d2110e)
+publicó el nuevo Oro. La [bitácora](../../logs/pipeline_ejecuciones.csv) registra
+565 filas válidas y cero rechazos. Esto atiende la evidencia de publicación
+automática pendiente en AC-01. Para AC-04, se acredita una ejecución posterior
+exitosa. La disponibilidad de 14 días y la comprobación del despliegue público
+requieren su propia evidencia.
