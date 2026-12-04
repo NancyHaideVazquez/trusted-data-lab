@@ -34,7 +34,9 @@ El equipo buscó construir un observatorio reproducible que contextualice las co
 
 **David — borrador para revisión personal:** En Ingeniería de Datos aprendí a verificar las APIs y reproducir el flujo desde Bronce hasta Oro. En Estadística aprendí a interpretar el PCA y MANOVA sin presentar los resultados como certezas del mercado. En Calidad comprobé la importancia de registrar defectos y medir las pruebas; el 2 de diciembre ejecuté 269 pruebas y obtuve 65.03 % de cobertura en el corte de consolidación. Para E4 quiero comunicar resultados con lenguaje accesible y referencias verificables.
 
-**Nancy — reflexión individual pendiente de confirmación:** incorporar su texto personal sobre las tres materias. No atribuirle una reflexión no validada; sus aportaciones técnicas están documentadas en las relatorías.
+**Nancy — reflexión individual:** En Ingeniería de Datos, al principio me preocupaba que las APIs de INEGI y Banxico respondieran y que la captura fuera automática. Después entendí la importancia de guardar los datos originales y explicar cómo llegan al tablero. Por ejemplo, el 6.77 % de la TIIE de octubre de 2026 salió de promediar las observaciones diarias de Banxico.
+En Análisis Estadístico, me costó explicar las gráficas a alguien fuera de la clase. Con el PCA aprendí a decirlo de forma más sencilla: dos municipios cercanos en la gráfica tienen perfiles de vivienda parecidos. Para entender en qué se parecen, ayuda comparar los indicadores originales.
+En Calidad, la auditoría me hizo notar detalles que daba por entendidos, como avisar cuando un promedio todavía es provisional. También aprendí a documentar los pasos para reproducir los resultados.
 
 ## Pendientes y referencias
 
