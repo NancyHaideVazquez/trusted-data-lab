@@ -32,7 +32,16 @@ El equipo buscó construir un observatorio reproducible que contextualice las co
 - Análisis Estadístico: interpretar datos y modelos según cobertura, frecuencia, error y supuestos. PCA es descriptivo; MANOVA permanece exploratorio.
 - Calidad en los Sistemas de Información: pruebas, cobertura, seguridad y auditorías deben tener evidencia fechada. Un CI verde no sustituye la reproducción independiente.
 
-**David — borrador para revisión personal:** En Ingeniería de Datos aprendí a verificar las APIs y reproducir el flujo desde Bronce hasta Oro. En Estadística aprendí a interpretar el PCA y MANOVA sin presentar los resultados como certezas del mercado. En Calidad comprobé la importancia de registrar defectos y medir las pruebas; el 2 de diciembre ejecuté 269 pruebas y obtuve 65.03 % de cobertura en el corte de consolidación. Para E4 quiero comunicar resultados con lenguaje accesible y referencias verificables.
+### Reflexión individual — David Cuevas Farías
+
+Durante el desarrollo de este proyecto aprendí cómo transformar datos de diferentes fuentes en información útil y confiable. En Ingeniería de Datos comprendí la importancia de automatizar la captura, limpieza y validación de los datos, así como mantener su trazabilidad.
+
+En Análisis Estadístico aprendí a interpretar gráficas, pronósticos y resultados multivariados, comprendiendo que cada análisis tiene sus propias limitaciones.
+
+En Calidad en los Sistemas de Información reforcé la importancia de realizar pruebas, documentar los procesos y corregir los problemas encontrados durante las auditorías.
+
+Este proyecto también me permitió mejorar mis habilidades para trabajar en equipo, utilizar GitHub, resolver problemas técnicos y presentar los resultados de una manera comprensible para los usuarios finales.
+
 
 **Nancy — reflexión individual:** En Ingeniería de Datos, al principio me preocupaba que las APIs de INEGI y Banxico respondieran y que la captura fuera automática. Después entendí la importancia de guardar los datos originales y explicar cómo llegan al tablero. Por ejemplo, el 6.77 % de la TIIE de octubre de 2026 salió de promediar las observaciones diarias de Banxico.
 En Análisis Estadístico, me costó explicar las gráficas a alguien fuera de la clase. Con el PCA aprendí a decirlo de forma más sencilla: dos municipios cercanos en la gráfica tienen perfiles de vivienda parecidos. Para entender en qué se parecen, ayuda comparar los indicadores originales.
